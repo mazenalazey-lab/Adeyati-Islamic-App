@@ -43,7 +43,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _isDataLoaded = MutableStateFlow(false)
     val isDataLoaded: StateFlow<Boolean> = _isDataLoaded.asStateFlow()
 
-    init {
+    init
+ {
         viewModelScope.launch {
             repository.loadData()
             _isDataLoaded.value = true
@@ -54,6 +55,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val categories get() = repository.categories
     fun getUiDuas(type: String): List<UiDua> = repository.getAllUiDuas(type)
 
+
+
+
+
+fun buildUiDua(duaId: String): UiDua? =
+    repository.buildUiDua(duaId)
     fun getCategoryDuas(categoryId: String): List<UiDua> {
         val cat = categories.find { it.id == categoryId } ?: return emptyList()
         return cat.duaIds.mapNotNull { repository.buildUiDua(it.duaId) }
@@ -79,6 +86,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val bookmarks = bookmarksDao.observeAll()
     fun isBookmarked(suraId: Int, ayahId: Int) = bookmarksDao.exists(suraId, ayahId)
     fun saveBookmark(suraId: Int, ayahId: Int, page: Int, note: String = "") {
+
+
         viewModelScope.launch {
             bookmarksDao.insert(BookmarkEntity(suraId = suraId, ayahId = ayahId, page = page, note = note))
         }
