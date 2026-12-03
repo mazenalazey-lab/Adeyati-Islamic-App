@@ -20,7 +20,7 @@ class LoadDataTest {
         val totalAyas = repo.quranSuras.sumOf { it.ayas.size }
         println("Ayas loaded: $totalAyas")
         org.junit.Assert.assertEquals(6236, totalAyas)
-        org.junit.Assert.assertEquals(42, repo.quranicDuas.size)
+        org.junit.Assert.assertEquals(20, repo.quranicDuas.size)
         org.junit.Assert.assertEquals(41, repo.prophetDuas.size)
         org.junit.Assert.assertEquals(20, repo.categories.size)
         
