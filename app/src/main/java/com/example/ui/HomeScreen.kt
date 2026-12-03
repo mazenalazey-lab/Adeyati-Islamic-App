@@ -2,11 +2,13 @@ package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
@@ -47,7 +49,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                 title = { Text("أدعيتي", fontWeight = FontWeight.Bold, color = gold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate("settings") }) {
-                        Icon(Icons.Default.Menu, contentDescription = "الإعدادات", tint = MaterialTheme.colorScheme.onSurface)
+                        Icon(Icons.Default.Menu, contentDescription = "الإعدادات", tint = gold)
                     }
                 },
                 actions = {
@@ -81,9 +83,9 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
             items(menuItems.size) { index ->
                 val item = menuItems[index]
                 Card(
-                    modifier = Modifier.fillMaxWidth().height(116.dp)
+                    modifier = Modifier.fillMaxWidth().height(124.dp)
                         .clickable { navController.navigate(item.route) },
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(20.dp),
                     border = BorderStroke(1.dp, gold.copy(alpha = 0.72f)),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                     elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
@@ -93,7 +95,14 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Icon(item.icon, contentDescription = item.title, tint = gold, modifier = Modifier.size(38.dp))
+                        Box(
+                            modifier = Modifier.size(54.dp)
+                                .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                                .border(1.2.dp, gold.copy(alpha = 0.9f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(item.icon, contentDescription = item.title, tint = gold, modifier = Modifier.size(27.dp))
+                        }
                         Spacer(Modifier.height(9.dp))
                         Text(item.title, color = MaterialTheme.colorScheme.onSurface, fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
@@ -109,7 +118,9 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                 ) {
                     Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center) {
-                        Icon(Icons.Default.Settings, contentDescription = null, tint = gold)
+                        Box(Modifier.size(36.dp).border(1.dp, gold, CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Default.Settings, contentDescription = null, tint = gold, modifier = Modifier.size(19.dp))
+                        }
                         Spacer(Modifier.width(12.dp))
                         Text("الإعدادات", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
                     }
@@ -127,7 +138,9 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                         border = BorderStroke(1.dp, gold.copy(alpha = 0.45f))
                     ) {
                         Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Bookmark, contentDescription = null, tint = gold)
+                            Box(Modifier.size(38.dp).border(1.dp, gold, CircleShape), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Default.Bookmark, contentDescription = null, tint = gold)
+                            }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
                                 Text("متابعة القراءة", color = gold, fontSize = 12.sp)
