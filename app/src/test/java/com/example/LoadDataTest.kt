@@ -26,7 +26,10 @@ class LoadDataTest {
         
         // Verify ayah text retrieval
         val alFatiha1 = repo.getAyahText(1, 1)
-        org.junit.Assert.assertEquals("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", alFatiha1)
+       org.junit.Assert.assertEquals(
+    "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+    alFatiha1
+)
         val baqarah1 = repo.getAyahText(2, 1)
         org.junit.Assert.assertEquals("الٓمٓ", baqarah1)
         
