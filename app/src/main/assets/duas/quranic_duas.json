@@ -1,0 +1,445 @@
+[
+  {
+    "title": "دعاء الهداية إلى الصراط المستقيم",
+    "ayahReferences": [
+      {
+        "surahNumber": 1,
+        "ayahNumber": 6
+      },
+      {
+        "surahNumber": 1,
+        "ayahNumber": 7
+      }
+    ],
+    "meaning": "طلب الهداية والثبات على الطريق الصحيح الذي يرضي الله.",
+    "speaker": "المؤمنون",
+    "categories": [
+      "طلب الهداية"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير الطبري"
+    ],
+    "verificationStatus": "verified",
+    "id": "a14b2fad-1caf-43d8-b527-8fcda20dedf7",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء قبول العمل",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 127
+      }
+    ],
+    "meaning": "طلب القبول من الله للأعمال الصالحة.",
+    "speaker": "إبراهيم وإسماعيل عليهما السلام",
+    "categories": [
+      "طلب القبول",
+      "الدعاء على لسان الأنبياء"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "2715408c-7e85-4cfd-b47d-a752e561baa7",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الذرية الصالحة والإسلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 128
+      }
+    ],
+    "meaning": "الدعاء بالثبات على الإسلام وطلب ذرية مسلمة خاضعة لله.",
+    "speaker": "إبراهيم وإسماعيل عليهما السلام",
+    "categories": [
+      "طلب الذرية",
+      "طلب الثبات",
+      "الدعاء على لسان الأنبياء"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "cfa3a906-5fca-4cc1-8cfa-b34c4a07d241",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء خيري الدنيا والآخرة",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 201
+      }
+    ],
+    "meaning": "طلب الخير والتوفيق في الحياة الدنيا والنجاة والجنة في الآخرة.",
+    "speaker": "المؤمنون",
+    "categories": [
+      "طلب الخير",
+      "الدعاء الجامع"
+    ],
+    "sourceReferences": [
+      "تفسير السعدي",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "af7328f9-7073-481c-bd58-72149c9fae87",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الصبر والنصر",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 250
+      }
+    ],
+    "meaning": "طلب الصبر والثبات عند الشدائد ومواجهة الأعداء، وطلب النصر.",
+    "speaker": "جنود طالوت",
+    "categories": [
+      "طلب النصر",
+      "طلب الصبر"
+    ],
+    "sourceReferences": [
+      "تفسير البغوي",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "277a2f26-2fcf-45ec-81db-7a15aefebf68",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء المغفرة وعدم المؤاخذة (خواتيم البقرة)",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 286
+      }
+    ],
+    "meaning": "طلب المغفرة والرحمة من الله وتخفيف الأعباء وعدم المؤاخذة بالنسيان أو الخطأ.",
+    "speaker": "المؤمنون",
+    "categories": [
+      "طلب المغفرة",
+      "طلب الرحمة"
+    ],
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "1453d993-a043-480a-b1d5-6d273081318a",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الثبات على الإيمان",
+    "ayahReferences": [
+      {
+        "surahNumber": 3,
+        "ayahNumber": 8
+      }
+    ],
+    "meaning": "طلب الثبات على الهداية والوقاية من الانحراف والزيغ بعد الإيمان.",
+    "speaker": "الراسخون في العلم",
+    "categories": [
+      "طلب الهداية",
+      "طلب الثبات"
+    ],
+    "sourceReferences": [
+      "تفسير السعدي",
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "de8516b1-8c71-459b-9aed-78dd7322e42a",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء المغفرة والوقاية من النار",
+    "ayahReferences": [
+      {
+        "surahNumber": 3,
+        "ayahNumber": 16
+      }
+    ],
+    "meaning": "الاعتراف بالإيمان وطلب المغفرة للذنوب والنجاة من عذاب النار.",
+    "speaker": "المتقون / المؤمنون",
+    "categories": [
+      "طلب المغفرة",
+      "الاستعاذة"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "7f9999af-7d9f-485e-921f-dfda2f996969",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء أولي الألباب",
+    "ayahReferences": [
+      {
+        "surahNumber": 3,
+        "ayahNumber": 191
+      },
+      {
+        "surahNumber": 3,
+        "ayahNumber": 192
+      },
+      {
+        "surahNumber": 3,
+        "ayahNumber": 193
+      },
+      {
+        "surahNumber": 3,
+        "ayahNumber": 194
+      }
+    ],
+    "meaning": "التفكر في خلق الله وطلب النجاة من النار ومغفرة الذنوب والفوز بما وعد الله.",
+    "speaker": "أولو الألباب",
+    "categories": [
+      "طلب المغفرة",
+      "طلب الرحمة"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "04a9a5e9-49de-4d78-b5d8-56ffc238536c",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الوقاية من الظالمين",
+    "ayahReferences": [
+      {
+        "surahNumber": 7,
+        "ayahNumber": 47
+      }
+    ],
+    "meaning": "طلب النجاة والابتعاد عن مرافقة أو مصير القوم الظالمين.",
+    "speaker": "أصحاب الأعراف",
+    "categories": [
+      "الاستعاذة"
+    ],
+    "sourceReferences": [
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "e05d7386-f169-468e-aaf0-055ed0ff3e39",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الثبات على الإسلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 7,
+        "ayahNumber": 126
+      }
+    ],
+    "meaning": "طلب الصبر عند الابتلاء وحسن الخاتمة على دين الإسلام.",
+    "speaker": "سحرة فرعون (بعد إيمانهم)",
+    "categories": [
+      "طلب الصبر",
+      "طلب الثبات"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "97cd6723-4c32-4eed-ac81-f1a51db0f265",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء النجاة من القوم الظالمين",
+    "ayahReferences": [
+      {
+        "surahNumber": 10,
+        "ayahNumber": 85
+      },
+      {
+        "surahNumber": 10,
+        "ayahNumber": 86
+      }
+    ],
+    "meaning": "التوكل على الله وطلب النجاة من تسلط الكافرين والظالمين.",
+    "speaker": "أتباع موسى عليه السلام",
+    "categories": [
+      "الاستعاذة",
+      "طلب النصر"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "d267dbc2-2ee9-48eb-bb44-c04c34153e27",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الرحمة للوالدين",
+    "ayahReferences": [
+      {
+        "surahNumber": 17,
+        "ayahNumber": 24
+      }
+    ],
+    "meaning": "طلب الرحمة للوالدين جزاء تربيتهما وعطفهما في الصغر.",
+    "speaker": "المؤمنون",
+    "categories": [
+      "طلب الرحمة"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "ba8c0cdf-b4ea-4662-8258-1a1bf2260333",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء الرحمة والرشد",
+    "ayahReferences": [
+      {
+        "surahNumber": 18,
+        "ayahNumber": 10
+      }
+    ],
+    "meaning": "طلب الرحمة الخاصة من الله والتوفيق للصواب والرشاد في الأمور.",
+    "speaker": "أصحاب الكهف",
+    "categories": [
+      "طلب الرحمة",
+      "طلب التوفيق",
+      "طلب الهداية"
+    ],
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "08a9255f-7ae7-412b-b694-5a8664548c2b",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء صرف عذاب جهنم",
+    "ayahReferences": [
+      {
+        "surahNumber": 25,
+        "ayahNumber": 65
+      }
+    ],
+    "meaning": "طلب النجاة وصرف عذاب جهنم الملازم لصاحبه.",
+    "speaker": "عباد الرحمن",
+    "categories": [
+      "الاستعاذة"
+    ],
+    "sourceReferences": [
+      "تفسير الطبري"
+    ],
+    "verificationStatus": "verified",
+    "id": "3d75c41d-ed10-4ffa-8c50-f4479dbd3190",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء صلاح الأزواج والذرية",
+    "ayahReferences": [
+      {
+        "surahNumber": 25,
+        "ayahNumber": 74
+      }
+    ],
+    "meaning": "طلب الصلاح والفرح بالأزواج والذرية، والتوفيق للقدوة الصالحة للمتقين.",
+    "speaker": "عباد الرحمن",
+    "categories": [
+      "طلب الذرية",
+      "طلب التوفيق"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "9ace5825-884a-420c-950e-3dd2d6fbeb57",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء سلامة القلب والمغفرة",
+    "ayahReferences": [
+      {
+        "surahNumber": 59,
+        "ayahNumber": 10
+      }
+    ],
+    "meaning": "طلب المغفرة للذات وللسابقين في الإيمان، وطلب نزع الحقد والغل من القلب تجاه المؤمنين.",
+    "speaker": "المؤمنون (التابعون بإحسان)",
+    "categories": [
+      "طلب المغفرة"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "1a659437-dcac-42e6-a072-03c927c27de8",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء التوكل على الله",
+    "ayahReferences": [
+      {
+        "surahNumber": 60,
+        "ayahNumber": 4
+      }
+    ],
+    "meaning": "إعلان التوكل على الله والإنابة إليه والاعتراف بأن المرجع إليه.",
+    "speaker": "إبراهيم عليه السلام والذين معه",
+    "categories": [
+      "الدعاء الصريح",
+      "الدعاء على لسان الأنبياء"
+    ],
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "cd6f0160-3e20-41b5-8f97-57aa6ca803f1",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء إتمام النور والمغفرة",
+    "ayahReferences": [
+      {
+        "surahNumber": 66,
+        "ayahNumber": 8
+      }
+    ],
+    "meaning": "طلب إكمال النور يوم القيامة ومغفرة الذنوب.",
+    "speaker": "المؤمنون يوم القيامة",
+    "categories": [
+      "طلب المغفرة",
+      "طلب النور"
+    ],
+    "sourceReferences": [
+      "تفسير الطبري"
+    ],
+    "verificationStatus": "verified",
+    "id": "117ace8d-8722-4181-9622-4a34df4fb8e3",
+    "textSource": "quran.json"
+  },
+  {
+    "title": "دعاء بناء بيت في الجنة",
+    "ayahReferences": [
+      {
+        "surahNumber": 66,
+        "ayahNumber": 11
+      }
+    ],
+    "meaning": "طلب النجاة من فرعون وعمله، وطلب بناء بيت في الجنة بالقرب من الله.",
+    "speaker": "آسية بنت مزاحم (امرأة فرعون)",
+    "categories": [
+      "طلب الرحمة",
+      "الاستعاذة"
+    ],
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "b6dad1d0-a4e3-4fb8-bbe2-a0b7feff387b",
+    "textSource": "quran.json"
+  }
+]

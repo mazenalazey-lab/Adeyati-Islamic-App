@@ -1,0 +1,706 @@
+[
+  {
+    "prophet": "آدم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 7,
+        "ayahNumber": 23
+      }
+    ],
+    "meaning": "الاعتراف بالذنب وطلب المغفرة والرحمة من الله لتجنب الخسران.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "752ab00f-1a02-4060-b6d2-b796c7ccf504"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 11,
+        "ayahNumber": 47
+      }
+    ],
+    "meaning": "الاستعاذة بالله من سؤاله ما لا علم له به وطلب المغفرة والرحمة.",
+    "sourceReferences": [
+      "تفسير السعدي",
+      "تفسير البغوي"
+    ],
+    "verificationStatus": "verified",
+    "id": "a1067a63-7fdc-44dd-8fad-f2ecb8e90772"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 23,
+        "ayahNumber": 26
+      }
+    ],
+    "meaning": "طلب النصر من الله على القوم المكذبين.",
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "96979550-ab0d-45ad-be7f-3178e2237e3b"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 23,
+        "ayahNumber": 29
+      }
+    ],
+    "meaning": "سؤال الله إنزاله منزلاً مباركاً يحل فيه البركة والنجاة.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "5a56d786-a36c-4c5f-ac92-6afc456760c1"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 26,
+        "ayahNumber": 117
+      },
+      {
+        "surahNumber": 26,
+        "ayahNumber": 118
+      }
+    ],
+    "meaning": "الشكوى من تكذيب القوم وطلب الفتح والنجاة له ولمن معه من المؤمنين.",
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "4ef4a567-00df-4ee7-bc40-e395b6489af1"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 54,
+        "ayahNumber": 10
+      }
+    ],
+    "meaning": "الاعتراف بالضعف البشري أمام تكذيب القوم وطلب الانتصار من الله.",
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "492b9626-6268-41a0-b804-02189420aaaf"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 71,
+        "ayahNumber": 26
+      },
+      {
+        "surahNumber": 71,
+        "ayahNumber": 27
+      }
+    ],
+    "meaning": "الدعاء على الكافرين المعاندين بالهلاك لكي لا يضلوا العباد.",
+    "sourceReferences": [
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "894b7427-13b5-489e-a035-333418bcd71c"
+  },
+  {
+    "prophet": "نوح عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 71,
+        "ayahNumber": 28
+      }
+    ],
+    "meaning": "طلب المغفرة للنفس وللوالدين وللمؤمنين والمؤمنات.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "36135d72-9413-4f29-acfc-74b945d66ade"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 126
+      }
+    ],
+    "meaning": "دعاء بجعل مكة بلداً آمناً ورزق أهلها من الثمرات.",
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "a4c6d065-5006-4f42-ab82-502b3c1e1920"
+  },
+  {
+    "prophet": "إبراهيم وإسماعيل عليهما السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 2,
+        "ayahNumber": 127
+      },
+      {
+        "surahNumber": 2,
+        "ayahNumber": 128
+      },
+      {
+        "surahNumber": 2,
+        "ayahNumber": 129
+      }
+    ],
+    "meaning": "طلب القبول، والثبات على الإسلام، وبعثة الرسول الخاتم.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "18fddc3e-4ccb-40f5-a54d-449f0319074c"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 14,
+        "ayahNumber": 35
+      }
+    ],
+    "meaning": "طلب الأمن للبلد الحرام وتجنيبه وذريته عبادة الأصنام.",
+    "sourceReferences": [
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "56d4dac0-4c09-43c1-948a-5bb5cf517fbd"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 14,
+        "ayahNumber": 38
+      }
+    ],
+    "meaning": "الاعتراف بسعة علم الله المحيط بكل شيء خفي أو معلن.",
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "d8af906c-1532-4cc7-a7ee-e192783c5f8d"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 14,
+        "ayahNumber": 40
+      }
+    ],
+    "meaning": "طلب الإعانة على إقامة الصلاة له ولذريته وطلب القبول.",
+    "sourceReferences": [
+      "تفسير البغوي"
+    ],
+    "verificationStatus": "verified",
+    "id": "8f93f0b4-e750-4ed2-b2d8-ae8d3185deb4"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 14,
+        "ayahNumber": 41
+      }
+    ],
+    "meaning": "طلب المغفرة له ولوالديه ولجميع المؤمنين يوم الحساب.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "084e9ca1-c9ea-4837-a9e0-3b161cb27bea"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 26,
+        "ayahNumber": 83
+      },
+      {
+        "surahNumber": 26,
+        "ayahNumber": 84
+      },
+      {
+        "surahNumber": 26,
+        "ayahNumber": 85
+      }
+    ],
+    "meaning": "طلب الحكمة واللحاق بالصالحين، والذكر الحسن في الأجيال القادمة، ووراثة جنة النعيم.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "1c2ac4f6-1a7c-40cc-aae4-36ad9c354a0a"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 26,
+        "ayahNumber": 87
+      },
+      {
+        "surahNumber": 26,
+        "ayahNumber": 88
+      },
+      {
+        "surahNumber": 26,
+        "ayahNumber": 89
+      }
+    ],
+    "meaning": "الاستعاذة من الخزي يوم القيامة، يوم لا ينفع إلا القلب السليم.",
+    "sourceReferences": [
+      "تفسير الطبري"
+    ],
+    "verificationStatus": "verified",
+    "id": "eb98d5df-d584-4b20-81b4-b0edeaa22f18"
+  },
+  {
+    "prophet": "إبراهيم عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 60,
+        "ayahNumber": 4
+      },
+      {
+        "surahNumber": 60,
+        "ayahNumber": 5
+      }
+    ],
+    "meaning": "إعلان التوكل على الله، وطلب الحماية من فتنة الكافرين، وطلب المغفرة.",
+    "sourceReferences": [
+      "تفسير القرطبي",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "df0a861a-7e21-4823-88e2-bda56052ffa1"
+  },
+  {
+    "prophet": "لوط عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 26,
+        "ayahNumber": 169
+      }
+    ],
+    "meaning": "طلب النجاة لنفسه وأهله من عمل قومه الفاحش.",
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "3f17ce02-9206-4cc9-be5a-03c87309876a"
+  },
+  {
+    "prophet": "لوط عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 29,
+        "ayahNumber": 30
+      }
+    ],
+    "meaning": "طلب النصر من الله على القوم المفسدين.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "1d8fe746-1ff5-4ed3-b281-cc29393248e6"
+  },
+  {
+    "prophet": "يوسف عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 12,
+        "ayahNumber": 33
+      }
+    ],
+    "meaning": "تفضيل السجن على المعصية، والاستعانة بالله لصرف كيد النساء لتجنب الوقوع في الجهل.",
+    "sourceReferences": [
+      "تفسير البغوي",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "84bb5974-e829-4d27-b713-d4a562f8ce1c"
+  },
+  {
+    "prophet": "يوسف عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 12,
+        "ayahNumber": 101
+      }
+    ],
+    "meaning": "شكر الله على نعمه، وطلب الوفاة على دين الإسلام واللحاق بالصالحين.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "ecf643a8-a71f-4571-9e8a-e178d3563fde"
+  },
+  {
+    "prophet": "شعيب عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 7,
+        "ayahNumber": 89
+      }
+    ],
+    "meaning": "التوكل على الله وطلب الفتح والحكم بالحق بينه وبين قومه المعاندين.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "4aaa7d2c-94be-412c-baee-083893777259"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 7,
+        "ayahNumber": 151
+      }
+    ],
+    "meaning": "طلب المغفرة لنفسه ولأخيه هارون، وسؤال الله إدخالهما في رحمته الواسعة.",
+    "sourceReferences": [
+      "تفسير الطبري"
+    ],
+    "verificationStatus": "verified",
+    "id": "2ebc73d6-a82b-4de2-ba11-99a34f087a66"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 7,
+        "ayahNumber": 155
+      },
+      {
+        "surahNumber": 7,
+        "ayahNumber": 156
+      }
+    ],
+    "meaning": "طلب المغفرة والرحمة لقومه بعد حادثة العجل، وطلب الحسنة في الدنيا والآخرة.",
+    "sourceReferences": [
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "1d6c36ae-eba5-49e2-b75e-30cb7df925e6"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 20,
+        "ayahNumber": 25
+      },
+      {
+        "surahNumber": 20,
+        "ayahNumber": 26
+      },
+      {
+        "surahNumber": 20,
+        "ayahNumber": 27
+      },
+      {
+        "surahNumber": 20,
+        "ayahNumber": 28
+      }
+    ],
+    "meaning": "طلب انشراح الصدر وتيسير الأمر وفك عقدة اللسان لإبلاغ الرسالة.",
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "801d002f-9a27-4eea-bce5-70255df200d1"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 28,
+        "ayahNumber": 16
+      }
+    ],
+    "meaning": "الاعتراف بالخطأ (بعد قتل القبطي خطأً) وطلب المغفرة من الله.",
+    "sourceReferences": [
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "df4c3bfb-49e9-4c43-9b7b-b1b96f350a18"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 28,
+        "ayahNumber": 21
+      }
+    ],
+    "meaning": "طلب النجاة من القوم الظالمين أثناء خروجه خائفاً من مصر.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "63e0d9e2-a682-45c0-b0e0-acc273772308"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 28,
+        "ayahNumber": 22
+      }
+    ],
+    "meaning": "الرجاء بتوجيه الله له إلى الطريق الصحيح نحو مدين.",
+    "sourceReferences": [
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "b313e400-ec02-4ec2-a773-f2b2cf5369f6"
+  },
+  {
+    "prophet": "موسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 28,
+        "ayahNumber": 24
+      }
+    ],
+    "meaning": "إظهار الافتقار الكامل لأي خير ورزق ينزله الله إليه.",
+    "sourceReferences": [
+      "تفسير البغوي",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "62297481-0302-44a6-b067-0fbf33ad1ff9"
+  },
+  {
+    "prophet": "أيوب عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 21,
+        "ayahNumber": 83
+      }
+    ],
+    "meaning": "الشكوى إلى الله من مس الضر، والتوسل إليه برحمته التي وسعت كل شيء.",
+    "sourceReferences": [
+      "تفسير القرطبي",
+      "تفسير الطبري"
+    ],
+    "verificationStatus": "verified",
+    "id": "98d81e65-38ed-4fc5-afb4-192297104c59"
+  },
+  {
+    "prophet": "يونس عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 21,
+        "ayahNumber": 87
+      }
+    ],
+    "meaning": "تنزيه الله تعالى عن النقص والاعتراف بالظلم والتقصير في بطن الحوت.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "6a750067-8449-442a-8c96-20838ab345d8"
+  },
+  {
+    "prophet": "زكريا عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 3,
+        "ayahNumber": 38
+      }
+    ],
+    "meaning": "سؤال الله ذرية صالحة طيبة على كبر سنه.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير البغوي"
+    ],
+    "verificationStatus": "verified",
+    "id": "34da7bb7-9e85-4b34-acd7-5d4dec83faa2"
+  },
+  {
+    "prophet": "زكريا عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 19,
+        "ayahNumber": 4
+      },
+      {
+        "surahNumber": 19,
+        "ayahNumber": 5
+      },
+      {
+        "surahNumber": 19,
+        "ayahNumber": 6
+      }
+    ],
+    "meaning": "الشكوى لله من ضعف الجسد، وسؤاله ولياً يرث النبوة والعلم ويكون مرضياً.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "83fa7a98-e75a-401e-baf3-9fdc50544397"
+  },
+  {
+    "prophet": "زكريا عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 21,
+        "ayahNumber": 89
+      }
+    ],
+    "meaning": "سؤال الله ألا يتركه وحيداً بلا وارث، مع الثناء عليه بأنه خير الوارثين.",
+    "sourceReferences": [
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "af696568-bfff-4f61-a910-3476881b9019"
+  },
+  {
+    "prophet": "سليمان عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 27,
+        "ayahNumber": 19
+      }
+    ],
+    "meaning": "سؤال الله التوفيق لشكر نعمه وللعمل الصالح، وطلب الدخول في عباده الصالحين برحمته.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "0cb7cd79-d93a-4546-931b-5d9c34ebfbda"
+  },
+  {
+    "prophet": "سليمان عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 38,
+        "ayahNumber": 35
+      }
+    ],
+    "meaning": "طلب المغفرة، وسؤال الله مُلكاً عظيماً لا يتأتى لأحد من بعده.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "ab430acf-0a4f-4db4-bada-401638bdf05b"
+  },
+  {
+    "prophet": "عيسى عليه السلام",
+    "ayahReferences": [
+      {
+        "surahNumber": 5,
+        "ayahNumber": 114
+      }
+    ],
+    "meaning": "سؤال الله إنزال مائدة من السماء لتكون آية وعيداً ورزقاً.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "b90f8768-7f12-49e5-bb24-aa45b6bb24e9"
+  },
+  {
+    "prophet": "محمد صلى الله عليه وسلم",
+    "ayahReferences": [
+      {
+        "surahNumber": 17,
+        "ayahNumber": 80
+      }
+    ],
+    "meaning": "سؤال الله التوفيق للدخول والخروج بالصدق، وطلب النصرة والتأييد.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير البغوي"
+    ],
+    "verificationStatus": "verified",
+    "id": "c646e857-bdff-4f33-85fe-a3ec82f055df"
+  },
+  {
+    "prophet": "محمد صلى الله عليه وسلم",
+    "ayahReferences": [
+      {
+        "surahNumber": 20,
+        "ayahNumber": 114
+      }
+    ],
+    "meaning": "طلب الزيادة من العلم النافع.",
+    "sourceReferences": [
+      "تفسير ابن كثير",
+      "تفسير السعدي"
+    ],
+    "verificationStatus": "verified",
+    "id": "f6dde118-ed46-42a7-b830-39a20b8dc08e"
+  },
+  {
+    "prophet": "محمد صلى الله عليه وسلم",
+    "ayahReferences": [
+      {
+        "surahNumber": 23,
+        "ayahNumber": 97
+      },
+      {
+        "surahNumber": 23,
+        "ayahNumber": 98
+      }
+    ],
+    "meaning": "الاستعاذة بالله من وساوس الشياطين ومن حضورهم وإغوائهم.",
+    "sourceReferences": [
+      "تفسير القرطبي"
+    ],
+    "verificationStatus": "verified",
+    "id": "8b7d65e3-834b-44f2-9d79-01bca79eb0ac"
+  },
+  {
+    "prophet": "محمد صلى الله عليه وسلم",
+    "ayahReferences": [
+      {
+        "surahNumber": 23,
+        "ayahNumber": 118
+      }
+    ],
+    "meaning": "طلب المغفرة والرحمة من الله بصفته خير الراحمين.",
+    "sourceReferences": [
+      "تفسير الطبري",
+      "تفسير ابن كثير"
+    ],
+    "verificationStatus": "verified",
+    "id": "5293f83d-5ebe-4354-8a08-a775c000d017"
+  }
+]

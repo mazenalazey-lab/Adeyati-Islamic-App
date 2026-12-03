@@ -1,0 +1,7 @@
+{
+  "source": "Tanzil Quran Text (Uthmani, Version 1.1)",
+  "text_license": "CC BY 3.0",
+  "source_url": "https://tanzil.net/download/",
+  "page_metadata_source": "Tanzil Quran metadata (quran-data.xml), 604 standard page boundaries",
+  "note": "Ayah display text is preserved exactly from the supplied Uthmani XML. Page boundaries are taken from the included Tanzil metadata. text_search is a derived search-only field; it does not replace display text. The original XML is retained unchanged."
+}
