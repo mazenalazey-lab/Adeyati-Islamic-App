@@ -4,27 +4,19 @@ import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import com.google.gson.stream.JsonReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 class DataRepository(private val context: Context) {
     private val gson = Gson()
     @Volatile private var tajweedByAyah: Map<Pair<Int, Int>, List<TajweedAnnotation>> = emptyMap()
-    
-    private var cachedSuraId: Int = -1
-    private var cachedSuraTafsir: Map<String, String>? = null
 
-    
     var quranSuras: List<QuranSura> = emptyList()
         private set
-        
     var quranicDuas: List<QuranicDua> = emptyList()
         private set
-        
     var prophetDuas: List<ProphetDua> = emptyList()
         private set
-        
     var categories: List<DuaCategory> = emptyList()
         private set
 
@@ -35,10 +27,19 @@ class DataRepository(private val context: Context) {
         quranicDuas = loadJsonSafely("duas/quranic_duas.json", object : TypeToken<List<QuranicDua>>() {}.type) ?: emptyList()
         prophetDuas = loadJsonSafely("duas/prophets_duas.json", object : TypeToken<List<ProphetDua>>() {}.type) ?: emptyList()
         categories = loadJsonSafely("duas/categories.json", object : TypeToken<List<DuaCategory>>() {}.type) ?: emptyList()
-        val tajweedRows = loadJsonSafely("tajweed_annotations.json", object : TypeToken<List<TajweedAyahAnnotations>>() {}.type).orEmpty()
+
+        val tajweedRows: List<TajweedAyahAnnotations> =
+            loadJsonSafely<List<TajweedAyahAnnotations>>(
+                "tajweed_annotations.json",
+                object : TypeToken<List<TajweedAyahAnnotations>>() {}.type
+            ).orEmpty()
+
         tajweedByAyah = tajweedRows.associate { row ->
-            (row.surah to row.ayah) to row.annotations.filter { it.start >= 0 && it.end > it.start }
+            (row.surah to row.ayah) to row.annotations.filter { annotation ->
+                annotation.start >= 0 && annotation.end > annotation.start
+            }
         }
+
         if (quranSuras.isEmpty()) {
             throw IllegalStateException("تعذر تحميل نص القرآن من ملفات التطبيق")
         }
@@ -47,7 +48,7 @@ class DataRepository(private val context: Context) {
     private fun <T> loadJsonSafely(fileName: String, typeOfT: java.lang.reflect.Type): T? {
         return try {
             context.assets.open(fileName).bufferedReader().use { reader ->
-                gson.fromJson(reader, typeOfT)
+                gson.fromJson<T>(reader, typeOfT)
             }
         } catch (e: Exception) {
             Log.e("DataRepository", "Critical parsing failure for file: $fileName", e)
@@ -67,11 +68,8 @@ class DataRepository(private val context: Context) {
         val result = mutableListOf<Pair<QuranSura, QuranAyah>>()
         for (sura in quranSuras) {
             for (ayah in sura.ayas) {
-                if (ayah.page == pageNumber) {
-                    result.add(Pair(sura, ayah))
-                } else if (ayah.page > pageNumber) {
-                    break
-                }
+                if (ayah.page == pageNumber) result.add(sura to ayah)
+                else if (ayah.page > pageNumber) break
             }
         }
         return result
@@ -85,23 +83,21 @@ class DataRepository(private val context: Context) {
             } + " ۝"
             return UiDua(qDua.id, qDua.title, null, qDua.meaning, qDua.ayahReferences, combinedText)
         }
-        
+
         val pDua = prophetDuas.find { it.id == duaId }
         if (pDua != null) {
             val combinedText = pDua.ayahReferences.joinToString(" ۝ ") { ref ->
                 getAyahText(ref.surahNumber, ref.ayahNumber)
             } + " ۝"
-            return UiDua(pDua.id, pDua.title ?: "دعاء ${pDua.prophet}", pDua.prophet, pDua.meaning, pDua.ayahReferences, combinedText)
+            return UiDua(pDua.id, pDua.title ?: "دعاء ${pDua.prophet}", pDua.prophet,
+                pDua.meaning, pDua.ayahReferences, combinedText)
         }
-        
         return null
     }
 
-    fun getAllUiDuas(type: String): List<UiDua> {
-        return when (type) {
-            "quranic" -> quranicDuas.mapNotNull { buildUiDua(it.id) }
-            "prophets" -> prophetDuas.mapNotNull { buildUiDua(it.id) }
-            else -> emptyList()
-        }
+    fun getAllUiDuas(type: String): List<UiDua> = when (type) {
+        "quranic" -> quranicDuas.mapNotNull { buildUiDua(it.id) }
+        "prophets" -> prophetDuas.mapNotNull { buildUiDua(it.id) }
+        else -> emptyList()
     }
 }
