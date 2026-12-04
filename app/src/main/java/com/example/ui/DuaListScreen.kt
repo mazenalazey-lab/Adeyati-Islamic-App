@@ -81,6 +81,7 @@ fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, 
     val context = LocalContext.current
     val isFavorite by viewModel.isFavorite(dua.id).collectAsState(initial = false)
     val gold = MaterialTheme.colorScheme.secondary
+    val tajweedEnabled by viewModel.tajweedEnabled.collectAsState()
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -103,7 +104,7 @@ fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, 
                 if (ayahText.isNotBlank()) {
                     TajweedAyahText(
                         text = ayahText,
-                        annotations = viewModel.getTajweedAnnotations(ref.surahNumber, ref.ayahNumber),
+                        annotations = if (tajweedEnabled) viewModel.getTajweedAnnotations(ref.surahNumber, ref.ayahNumber) else emptyList(),
                         verseNumber = ref.ayahNumber,
                         fontSize = 22f,
                         textAlign = TextAlign.Center,

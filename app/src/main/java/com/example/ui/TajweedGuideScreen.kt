@@ -23,14 +23,22 @@ private data class TajweedRule(val title: String, val description: String, val c
 @Composable
 fun TajweedGuideScreen(navController: NavController) {
     val rules = listOf(
-        TajweedRule("الإظهار", "إظهار النون الساكنة أو التنوين عند حروف الحلق الستة.", Color(0xFF42A5F5)),
-        TajweedRule("الإدغام بغنة", "إدخال النون الساكنة أو التنوين في حروف (ينمو) مع الغنة.", Color(0xFF26A69A)),
-        TajweedRule("الإدغام بغير غنة", "إدخال النون الساكنة أو التنوين في اللام والراء دون غنة.", Color(0xFF66BB6A)),
+        TajweedRule("الإدغام بغنة", "إدغام النون الساكنة أو التنوين في حروف ينمو مع الغنة.", Color(0xFF26A69A)),
+        TajweedRule("الإدغام بغير غنة", "إدغام النون الساكنة أو التنوين في اللام والراء دون غنة.", Color(0xFF66BB6A)),
+        TajweedRule("الإدغام الشفوي", "إدغام الميم الساكنة في الميم عند التقائهما.", Color(0xFF26A69A)),
+        TajweedRule("إدغام المتماثلين/المتجانسين/المتقاربين", "أحكام إدغام الحروف بحسب التماثل أو التجانس أو التقارب.", Color(0xFF66BB6A)),
+        TajweedRule("الإخفاء الحقيقي", "إخفاء النون الساكنة أو التنوين عند حروف الإخفاء مع الغنة.", Color(0xFFAB47BC)),
+        TajweedRule("الإخفاء الشفوي", "إخفاء الميم الساكنة عند الباء مع الغنة.", Color(0xFFAB47BC)),
         TajweedRule("الإقلاب", "قلب النون الساكنة أو التنوين ميمًا مخفاة عند الباء.", Color(0xFFFFA726)),
-        TajweedRule("الإخفاء", "النطق بالنون الساكنة أو التنوين بين الإظهار والإدغام مع الغنة.", Color(0xFFAB47BC)),
-        TajweedRule("القلقلة", "اضطراب صوت حرف القلقلة الساكن حتى يسمع له نبرة.", Color(0xFF5C6BC0)),
-        TajweedRule("الغنة", "صوت يخرج من الخيشوم، ومقدارها حركتان في مواضعها.", Color(0xFFEC407A)),
-        TajweedRule("المد", "إطالة الصوت بحرف من حروف المد وفق سبب المد ومقداره.", Color(0xFFEF5350))
+        TajweedRule("الغنة", "صوت يخرج من الخيشوم، ويظهر في مواضع محددة.", Color(0xFF26A69A)),
+        TajweedRule("القلقلة", "اضطراب صوت أحد حروف قطب جد عند السكون.", Color(0xFF5C6BC0)),
+        TajweedRule("المد الطبيعي", "مد بمقدار حركتين عند عدم وجود همز أو سكون بعد حرف المد.", Color(0xFFEF5350)),
+        TajweedRule("المد المتصل", "اجتماع حرف المد والهمزة في كلمة واحدة.", Color(0xFFEF5350)),
+        TajweedRule("المد المنفصل", "وقوع الهمزة بعد حرف المد في كلمة أخرى.", Color(0xFFEF5350)),
+        TajweedRule("المدود الأخرى", "تشمل رموز المدود المسجلة في بيانات المصحف مثل madd_6 وmadd_246.", Color(0xFFEF5350)),
+        TajweedRule("همزة الوصل", "علامة موضع همزة الوصل في النص.", Color(0xFF42A5F5)),
+        TajweedRule("اللام الشمسية", "إدغام لام التعريف في الحرف الشمسي.", Color(0xFF42A5F5)),
+        TajweedRule("الحرف الصامت", "موضع حرف أو علامة لا تُنطق وفق ترميز بيانات التجويد.", Color(0xFF42A5F5))
     )
     Scaffold(topBar = {
         TopAppBar(title = { Text("دليل أحكام التجويد") }, navigationIcon = {
@@ -39,8 +47,8 @@ fun TajweedGuideScreen(navController: NavController) {
     }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                Text("مرجع مختصر للأحكام", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("تُعرض مواضع الأحكام بألوانها داخل صفحات المصحف، وهذه القائمة مفتاح الألوان.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text("مفتاح ألوان التجويد", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("تعرض هذه القائمة تفريعات الأحكام الممثلة في ملف بيانات التجويد المستخدم داخل التطبيق.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
             items(rules) { rule ->
                 Card(Modifier.fillMaxWidth()) {

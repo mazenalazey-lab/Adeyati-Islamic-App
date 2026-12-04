@@ -32,13 +32,11 @@ private data class HomeMenuItem(val title: String, val icon: ImageVector, val ro
 fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
     val menuItems = listOf(
         HomeMenuItem("القرآن الكريم", Icons.AutoMirrored.Filled.MenuBook, "quran_index"),
-        HomeMenuItem("أدعية القرآن", Icons.Default.AutoStories, "quranic_duas"),
         HomeMenuItem("أدعية الأنبياء", Icons.Default.VolunteerActivism, "prophet_duas"),
-        HomeMenuItem("أنواع الأدعية", Icons.Default.Category, "categories"),
+        HomeMenuItem("أنواع الأدعية", Icons.Default.AutoAwesome, "categories"),
         HomeMenuItem("المفضلة", Icons.Default.Favorite, "favorites"),
         HomeMenuItem("العلامات والملاحظات", Icons.Default.Bookmark, "bookmarks"),
-        HomeMenuItem("أحكام التجويد", Icons.Default.Palette, "tajweed"),
-        HomeMenuItem("البحث", Icons.Default.Search, "search")
+        HomeMenuItem("أحكام التجويد", Icons.Default.Palette, "tajweed")
     )
     val lastRead by viewModel.lastRead.collectAsState()
     val gold = MaterialTheme.colorScheme.secondary
@@ -46,7 +44,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("أدعيتي", fontWeight = FontWeight.Bold, color = gold) },
+                title = { Text("المسلم", fontWeight = FontWeight.Bold, color = gold) },
                 navigationIcon = {
                     IconButton(onClick = { navController.navigate("settings") }) {
                         Icon(Icons.Default.Menu, contentDescription = "الإعدادات", tint = gold)

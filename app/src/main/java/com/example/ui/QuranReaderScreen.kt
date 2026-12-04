@@ -1,16 +1,15 @@
 package com.example.ui
 
-import android.icu.text.SimpleDateFormat
+import android.icu.text.DateFormat
 import android.icu.util.IslamicCalendar
 import android.icu.util.TimeZone
 import android.icu.util.ULocale
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -20,12 +19,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
@@ -42,18 +43,29 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.data.QuranSura
+import com.example.data.QuranAyah
+import com.example.data.TajweedAnnotation
 import java.util.Date
 import java.util.Locale
 
 private data class TajweedLegendItem(val label: String, val color: Color)
 
 private val tajweedLegend = listOf(
-    TajweedLegendItem("إدغام", Color(0xFF66BB6A)),
-    TajweedLegendItem("إخفاء", Color(0xFFAB47BC)),
-    TajweedLegendItem("إقلاب", Color(0xFFFFA726)),
-    TajweedLegendItem("قلقلة", Color(0xFF5C6BC0)),
-    TajweedLegendItem("مد", Color(0xFFEF5350)),
-    TajweedLegendItem("غنة", Color(0xFF26A69A))
+    TajweedLegendItem("إدغام بغنة", tajweedRuleColor("idghaam_ghunnah")),
+    TajweedLegendItem("إدغام بغير غنة", tajweedRuleColor("idghaam_no_ghunnah")),
+    TajweedLegendItem("إدغام شفوي", tajweedRuleColor("idghaam_shafawi")),
+    TajweedLegendItem("إخفاء", tajweedRuleColor("ikhfa")),
+    TajweedLegendItem("إخفاء شفوي", tajweedRuleColor("ikhfa_shafawi")),
+    TajweedLegendItem("إقلاب", tajweedRuleColor("iqlab")),
+    TajweedLegendItem("إظهار/غنة", tajweedRuleColor("ghunnah")),
+    TajweedLegendItem("قلقلة", tajweedRuleColor("qalqalah")),
+    TajweedLegendItem("مد طبيعي", tajweedRuleColor("madd_2")),
+    TajweedLegendItem("مد متصل", tajweedRuleColor("madd_muttasil")),
+    TajweedLegendItem("مد منفصل", tajweedRuleColor("madd_munfasil")),
+    TajweedLegendItem("مد لازم/عارض", tajweedRuleColor("madd_6")),
+    TajweedLegendItem("همزة وصل/لام شمسية", tajweedRuleColor("hamzat_wasl")),
+    TajweedLegendItem("حرف لا يُنطق", tajweedRuleColor("silent"))
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,66 +114,38 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
                     viewModel.saveLastRead(it.first.id, it.second.id, page)
                 }
             }
-
-            Column(
-                Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.background)
-            ) {
-                if (tajweedEnabled) TajweedLegendBar()
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize(),
-                    reverseLayout = false
-                ) { pageIndex ->
-                    val pageNumber = pageIndex + 1
-                    val ayahs = remember(pageNumber) { viewModel.getAyahsByPage(pageNumber) }
-                    MushafPage(
-                        ayahsOnPage = ayahs,
-                        fontSize = fontSize,
-                        highlightSuraId = highlightSuraId(suraId, pagerState.currentPage, initialPage),
-                        highlightAyahId = highlightAyahId(ayahId, pagerState.currentPage, initialPage),
-                        tajweedProvider = viewModel::getTajweedAnnotations,
-                        tajweedEnabled = tajweedEnabled
-                    )
-                }
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.background),
+                reverseLayout = false
+            ) { pageIndex ->
+                val pageNumber = pageIndex + 1
+                val ayahs = remember(pageNumber) { viewModel.getAyahsByPage(pageNumber) }
+                MushafPage(
+                    ayahsOnPage = ayahs,
+                    pageNumber = pageNumber,
+                    fontSize = fontSize,
+                    highlightSuraId = highlightSuraId(suraId, pagerState.currentPage, initialPage),
+                    highlightAyahId = highlightAyahId(ayahId, pagerState.currentPage, initialPage),
+                    tajweedProvider = viewModel::getTajweedAnnotations,
+                    tajweedEnabled = tajweedEnabled,
+                    onBookmark = { sura, ayah, page ->
+                        viewModel.saveBookmark(sura, ayah, page)
+                    }
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ReaderIconButton(
-    onClick: () -> Unit,
-    description: String,
-    content: @Composable () -> Unit
-) {
+private fun ReaderIconButton(onClick: () -> Unit, description: String, content: @Composable () -> Unit) {
     IconButton(
         onClick = onClick,
         modifier = Modifier.size(42.dp).border(
-            BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)),
-            CircleShape
-        ).semantics { contentDescription = description },
-    ) {
-        content()
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TajweedLegendBar() {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, tonalElevation = 1.dp) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            tajweedLegend.forEach { item ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(8.dp).background(item.color, CircleShape))
-                    Text(item.label, color = item.color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
+            BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)), CircleShape
+        ).semantics { contentDescription = description }
+    ) { content() }
 }
 
 fun highlightSuraId(suraId: Int, currentPage: Int, initialPage: Int): Int =
@@ -172,20 +156,70 @@ fun highlightAyahId(ayahId: Int, currentPage: Int, initialPage: Int): Int =
 
 @Composable
 fun MushafPage(
-    ayahsOnPage: List<Pair<com.example.data.QuranSura, com.example.data.QuranAyah>>,
+    ayahsOnPage: List<Pair<QuranSura, QuranAyah>>,
     fontSize: Float,
     highlightSuraId: Int,
     highlightAyahId: Int,
-    tajweedProvider: (Int, Int) -> List<com.example.data.TajweedAnnotation>,
-    tajweedEnabled: Boolean
+    tajweedProvider: (Int, Int) -> List<TajweedAnnotation>,
+    tajweedEnabled: Boolean,
+    pageNumber: Int = ayahsOnPage.firstOrNull()?.second?.page ?: 1,
+    onBookmark: (Int, Int, Int) -> Unit = { _, _, _ -> }
 ) {
     val scrollState = rememberScrollState()
     val gold = MaterialTheme.colorScheme.secondary
+    val context = LocalContext.current
     val first = ayahsOnPage.firstOrNull()
+    val dates = remember { readerDateLabels() }
     val pageTitle = first?.let {
         "سورة ${it.first.name}  •  الجزء ${convertNumberToArabic(juzNumberFor(it.first.id, it.second.id))}"
-    } ?: "مصحف القرآن الكريم"
-    val dates = remember { readerDateLabels() }
+    } ?: "المصحف الشريف"
+    val suraTypeTitle = first?.let {
+        "سورة ${it.first.name}  •  ${if (it.first.type.equals("Meccan", true)) "مكية" else "مدنية"}"
+    }.orEmpty()
+
+    val annotated = buildAnnotatedString {
+        var previousSura = -1
+        ayahsOnPage.forEach { (sura, ayah) ->
+            if (sura.id != previousSura) {
+                val isFirstSuraOnPage = previousSura == -1
+                previousSura = sura.id
+                if (!isFirstSuraOnPage) {
+                    append("\n")
+                    append("۞  سورة ${sura.name}  ۞\n")
+                }
+                if (ayah.bismillah != null && sura.id != 1 && sura.id != 9) {
+                    append(ayah.bismillah)
+                    append("\n")
+                }
+            }
+            val isHighlighted = sura.id == highlightSuraId && ayah.id == highlightAyahId
+            if (isHighlighted) pushStyle(SpanStyle(background = gold.copy(alpha = 0.16f)))
+            appendTajweedCharacters(ayah.text, if (tajweedEnabled) tajweedProvider(sura.id, ayah.id) else emptyList())
+            if (isHighlighted) pop()
+            append(" ")
+            appendInlineContent("ayah_${sura.id}_${ayah.id}", alternateText = "۞${convertNumberToArabic(ayah.id)}")
+            append("  ")
+        }
+    }
+    val inlineContent = remember(ayahsOnPage, gold, onBookmark, pageNumber, context) {
+        ayahsOnPage.associate { (sura, ayah) ->
+            "ayah_${sura.id}_${ayah.id}" to InlineTextContent(
+                Placeholder(width = 30.sp, height = 30.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.Center)
+            ) {
+                Box(
+                    modifier = Modifier.size(27.dp)
+                        .border(1.4.dp, gold, CircleShape)
+                        .clickable {
+                            onBookmark(sura.id, ayah.id, pageNumber)
+                            Toast.makeText(context, "تم حفظ علامة المتابعة", Toast.LENGTH_SHORT).show()
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(convertNumberToArabic(ayah.id), color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 12.dp, vertical = 10.dp)
@@ -204,64 +238,71 @@ fun MushafPage(
                 Text(dates.second, color = gold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
             }
             Spacer(Modifier.height(9.dp))
+            if (tajweedEnabled) {
+                TajweedLegendBar()
+                Spacer(Modifier.height(10.dp))
+            }
             Text(
                 text = pageTitle,
                 color = gold,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+            )
+            Text(
+                text = suraTypeTitle,
+                color = gold,
+                fontSize = (fontSize + 2).sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
             )
-
-            var currentSuraId = -1
-            ayahsOnPage.forEach { (sura, ayah) ->
-                if (sura.id != currentSuraId) {
-                    currentSuraId = sura.id
-                    val typeArabic = if (sura.type.equals("Meccan", true)) "مكية" else "مدنية"
-                    Text(
-                        text = "سورة ${sura.name}  •  $typeArabic",
-                        color = gold,
-                        fontSize = (fontSize + 4).sp,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 6.dp)
-                    )
-                    if (ayah.bismillah != null && sura.id != 1 && sura.id != 9) {
-                        Text(
-                            text = ayah.bismillah,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontSize = fontSize.sp,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)
-                        )
-                    }
-                }
-
-                val isHighlighted = sura.id == highlightSuraId && ayah.id == highlightAyahId
-                val annotations = if (tajweedEnabled) tajweedProvider(sura.id, ayah.id) else emptyList()
-                TajweedAyahText(
-                    text = ayah.text,
-                    annotations = annotations,
-                    verseNumber = ayah.id,
-                    fontSize = fontSize,
-                    highlight = isHighlighted,
-                    textAlign = TextAlign.Justify,
-                    lineHeight = (fontSize * 1.9f).sp,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
+            Text(
+                text = annotated,
+                inlineContent = inlineContent,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = fontSize.sp,
+                textAlign = TextAlign.Justify,
+                lineHeight = (fontSize * 1.9f).sp,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+            )
         }
     }
 }
 
-/**
- * Tajweed is applied to complete words, not individual glyph fragments.
- * This preserves Arabic joining/shaping while still reflecting the source offsets.
- */
+private fun androidx.compose.ui.text.AnnotatedString.Builder.appendTajweedCharacters(
+    text: String,
+    annotations: List<TajweedAnnotation>
+) {
+    if (annotations.isEmpty()) {
+        append(text)
+        return
+    }
+    var index = 0
+    while (index < text.length) {
+        val active = annotations
+            .filter { index >= it.start && index < it.end }
+            .maxByOrNull { it.end - it.start }
+        val color = active?.let { tajweedRuleColor(it.rule) }
+        var end = index + 1
+        while (end < text.length) {
+            val next = annotations
+                .filter { end >= it.start && end < it.end }
+                .maxByOrNull { it.end - it.start }
+            if (next?.rule != active?.rule) break
+            end++
+        }
+        if (color == null) append(text.substring(index, end))
+        else withStyle(SpanStyle(color = color)) { append(text.substring(index, end)) }
+        index = end
+    }
+}
+
 @Composable
 fun TajweedAyahText(
     text: String,
-    annotations: List<com.example.data.TajweedAnnotation>,
+    annotations: List<TajweedAnnotation>,
     verseNumber: Int,
     fontSize: Float = 22f,
     highlight: Boolean = false,
@@ -270,46 +311,16 @@ fun TajweedAyahText(
     modifier: Modifier = Modifier
 ) {
     val gold = MaterialTheme.colorScheme.secondary
-    val base = MaterialTheme.colorScheme.onSurface
-    val highlightColor = gold.copy(alpha = 0.17f)
-    val markerKey = "ayah_marker_$verseNumber"
     val annotated = buildAnnotatedString {
-        val regex = Regex("\\S+|\\s+")
-        regex.findAll(text).forEach { match ->
-            val part = match.value
-            if (part.isBlank()) {
-                append(part)
-            } else {
-                val start = match.range.first
-                val end = match.range.last + 1
-                val active = annotations
-                    .filter { it.start < end && it.end > start }
-                    .maxByOrNull { minOf(it.end, end) - maxOf(it.start, start) }
-                val color = active?.let { tajweedRuleColor(it.rule) } ?: base
-                withStyle(SpanStyle(color = color, background = if (highlight) highlightColor else Color.Transparent, fontSize = fontSize.sp)) {
-                    append(part)
-                }
-            }
-        }
-        append(" ")
-        appendInlineContent(markerKey, alternateText = "۞${convertNumberToArabic(verseNumber)}")
-        append(" ")
+        if (highlight) pushStyle(SpanStyle(background = gold.copy(alpha = 0.17f)))
+        appendTajweedCharacters(text, annotations)
+        if (highlight) pop()
+        append("  ۞${convertNumberToArabic(verseNumber)}  ")
     }
-    val inline = mapOf(
-        markerKey to InlineTextContent(
-            Placeholder(28.sp, 28.sp, PlaceholderVerticalAlign.Center)
-        ) {
-            Box(
-                modifier = Modifier.size(25.dp).border(1.2.dp, gold, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(convertNumberToArabic(verseNumber), color = gold, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-    )
     Text(
         text = annotated,
-        inlineContent = inline,
+        color = MaterialTheme.colorScheme.onSurface,
+        fontSize = fontSize.sp,
         textAlign = textAlign,
         lineHeight = lineHeight,
         modifier = modifier.padding(vertical = 2.dp)
@@ -327,6 +338,29 @@ private fun tajweedRuleColor(rule: String): Color = when (rule) {
     else -> Color(0xFF26A69A)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun TajweedLegendBar() {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        tonalElevation = 1.dp,
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(11.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            tajweedLegend.forEach { item ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(Modifier.size(8.dp).background(item.color, CircleShape))
+                    Text(item.label, color = item.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
 private val juzStarts = listOf(
     1 to 1, 2 to 142, 2 to 253, 3 to 93, 4 to 24, 4 to 148,
     5 to 82, 6 to 111, 7 to 88, 8 to 41, 9 to 93, 11 to 6,
@@ -338,21 +372,22 @@ private val juzStarts = listOf(
 private fun juzNumberFor(surah: Int, ayah: Int): Int {
     var result = 1
     juzStarts.forEachIndexed { index, start ->
-        if (surah > start.first || (surah == start.first && ayah >= start.second)) {
-            result = index + 1
-        }
+        if (surah > start.first || (surah == start.first && ayah >= start.second)) result = index + 1
     }
     return result
 }
 
 private fun readerDateLabels(): Pair<String, String> {
     val now = Date()
-    val locale = ULocale.forLocale(Locale("ar"))
+    val locale = ULocale("ar")
     val hijriCalendar = IslamicCalendar(TimeZone.getDefault(), locale).apply {
         setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA)
         time = now
     }
-    val hijriFormat = SimpleDateFormat("d MMMM yyyy هـ", locale).apply { calendar = hijriCalendar }
-    val gregorianFormat = SimpleDateFormat("d MMMM yyyy م", locale)
-    return hijriFormat.format(now) to gregorianFormat.format(now)
+    val hijriFormatter = DateFormat.getDateInstance(DateFormat.LONG, ULocale("ar@calendar=islamic-umalqura")).apply {
+        timeZone = TimeZone.getDefault()
+        calendar = hijriCalendar
+    }
+    val gregorianFormatter = DateFormat.getDateInstance(DateFormat.LONG, ULocale("ar@calendar=gregorian"))
+    return hijriFormatter.format(now) + " هـ" to gregorianFormatter.format(now) + " م"
 }
