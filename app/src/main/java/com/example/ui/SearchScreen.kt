@@ -18,6 +18,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -146,5 +149,32 @@ fun SearchScreen(navController: NavController, viewModel: MainViewModel, surahId
                 }
             }
         }
+    }
+}
+
+
+private fun buildHighlightedString(
+    text: String,
+    query: String,
+    highlightColor: Color
+) = buildAnnotatedString {
+    if (query.isBlank()) {
+        append(text)
+        return@buildAnnotatedString
+    }
+
+    var start = 0
+    while (start < text.length) {
+        val index = text.indexOf(query, start, ignoreCase = true)
+        if (index < 0) {
+            append(text.substring(start))
+            break
+        }
+
+        append(text.substring(start, index))
+        pushStyle(SpanStyle(background = highlightColor))
+        append(text.substring(index, index + query.length))
+        pop()
+        start = index + query.length
     }
 }
