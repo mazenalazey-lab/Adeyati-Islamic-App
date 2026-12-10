@@ -6,6 +6,7 @@ import android.icu.util.TimeZone
 import android.icu.util.ULocale
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,58 +16,73 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import android.graphics.Typeface
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
-import androidx.compose.foundation.text.InlineTextContent
-import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.data.QuranSura
 import com.example.data.QuranAyah
 import com.example.data.TajweedAnnotation
+import com.example.ui.theme.MushafGold
+import com.example.ui.theme.MushafGreen
+import com.example.ui.theme.MushafGreenDeep
+import com.example.ui.theme.MushafInk
+import com.example.ui.theme.MushafPaper
 import java.util.Date
-import java.util.Locale
 
-private data class TajweedLegendItem(val label: String, val color: Color)
+private data class TajweedLegendItem(val label: String, val color: Color, val description: String)
 
 private val tajweedLegend = listOf(
-    TajweedLegendItem("إدغام بغنة", tajweedRuleColor("idghaam_ghunnah")),
-    TajweedLegendItem("إدغام بغير غنة", tajweedRuleColor("idghaam_no_ghunnah")),
-    TajweedLegendItem("إدغام شفوي", tajweedRuleColor("idghaam_shafawi")),
-    TajweedLegendItem("إخفاء", tajweedRuleColor("ikhfa")),
-    TajweedLegendItem("إخفاء شفوي", tajweedRuleColor("ikhfa_shafawi")),
-    TajweedLegendItem("إقلاب", tajweedRuleColor("iqlab")),
-    TajweedLegendItem("إظهار/غنة", tajweedRuleColor("ghunnah")),
-    TajweedLegendItem("قلقلة", tajweedRuleColor("qalqalah")),
-    TajweedLegendItem("مد طبيعي", tajweedRuleColor("madd_2")),
-    TajweedLegendItem("مد متصل", tajweedRuleColor("madd_muttasil")),
-    TajweedLegendItem("مد منفصل", tajweedRuleColor("madd_munfasil")),
-    TajweedLegendItem("مد لازم/عارض", tajweedRuleColor("madd_6")),
-    TajweedLegendItem("همزة وصل/لام شمسية", tajweedRuleColor("hamzat_wasl")),
-    TajweedLegendItem("حرف لا يُنطق", tajweedRuleColor("silent"))
+    TajweedLegendItem("الإخفاء", tajweedRuleColor("ikhfa"), "إخفاء النون الساكنة أو التنوين."),
+    TajweedLegendItem("الإدغام", tajweedRuleColor("idghaam_ghunnah"), "إدخال الحرف في الحرف الذي بعده."),
+    TajweedLegendItem("الإقلاب", tajweedRuleColor("iqlab"), "قلب النون الساكنة أو التنوين ميمًا."),
+    TajweedLegendItem("الغنة", Color(0xFF168FC9), "صوت يخرج من الخيشوم."),
+    TajweedLegendItem("المد", tajweedRuleColor("madd_2"), "إطالة الصوت بمقدار معين."),
+    TajweedLegendItem("القلقلة", tajweedRuleColor("qalqalah"), "اضطراب صوت الحرف عند السكون."),
+    TajweedLegendItem("الوقف", Color(0xFFB9B9B9), "مواضع الوقف الاختيارية.")
 )
+
+@Composable
+private fun rememberQuranFontFamily(): FontFamily {
+    val context = LocalContext.current
+    return remember(context) {
+        runCatching {
+            FontFamily(Typeface.createFromAsset(context.assets, "fonts/uthmanic_hafs.ttf"))
+        }.getOrElse { FontFamily.Serif }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,33 +94,35 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
         (ayah?.page ?: 1) - 1
     }
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 604 })
+    val readerScope = rememberCoroutineScope()
+    var showJumpDialog by remember { mutableStateOf(false) }
+    var jumpPageText by remember { mutableStateOf("") }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Scaffold(
+            containerColor = MushafGreenDeep,
             topBar = {
-                TopAppBar(
-                    title = { Text("صفحة ${convertNumberToArabic(pagerState.currentPage + 1)}") },
-                    navigationIcon = {
-                        ReaderIconButton(onClick = { navController.navigateUp() }, description = "رجوع") {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                        }
+                ReaderHeader(
+                    pageLabel = convertNumberToArabic(pagerState.currentPage + 1),
+                    onSearch = { navController.navigate("search_surah/$suraId") },
+                    onBookmarks = { navController.navigate("bookmarks") },
+                    onSettings = { navController.navigate("settings") },
+                    onIncrease = { if (fontSize < 42f) viewModel.saveReadingFontSize(fontSize + 2f) },
+                    onDecrease = { if (fontSize > 16f) viewModel.saveReadingFontSize(fontSize - 2f) }
+                )
+            },
+            bottomBar = {
+                ReaderBottomBar(
+                    onMore = { navController.navigate("settings") },
+                    onBookmarks = { navController.navigate("bookmarks") },
+                    onPrevious = {
+                        if (pagerState.currentPage > 0) readerScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                     },
-                    actions = {
-                        ReaderIconButton(onClick = { if (fontSize < 42f) viewModel.saveReadingFontSize(fontSize + 2f) }, description = "تكبير الخط") {
-                            Icon(Icons.Default.Add, contentDescription = null)
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        ReaderIconButton(onClick = { if (fontSize > 16f) viewModel.saveReadingFontSize(fontSize - 2f) }, description = "تصغير الخط") {
-                            Icon(Icons.Default.Remove, contentDescription = null)
-                        }
-                        Spacer(Modifier.width(8.dp))
+                    onNext = {
+                        if (pagerState.currentPage < 603) readerScope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                        navigationIconContentColor = MaterialTheme.colorScheme.secondary,
-                        actionIconContentColor = MaterialTheme.colorScheme.secondary
-                    )
+                    onJump = { showJumpDialog = true },
+                    pageLabel = convertNumberToArabic(pagerState.currentPage + 1)
                 )
             }
         ) { padding ->
@@ -116,7 +134,7 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
             }
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.background),
+                modifier = Modifier.fillMaxSize().padding(padding).background(MushafGreenDeep),
                 reverseLayout = false
             ) { pageIndex ->
                 val pageNumber = pageIndex + 1
@@ -129,12 +147,123 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
                     highlightAyahId = highlightAyahId(ayahId, pagerState.currentPage, initialPage),
                     tajweedProvider = viewModel::getTajweedAnnotations,
                     tajweedEnabled = tajweedEnabled,
-                    onBookmark = { sura, ayah, page ->
-                        viewModel.saveBookmark(sura, ayah, page)
-                    }
+                    onBookmark = { sura, ayah, page -> viewModel.saveBookmark(sura, ayah, page) }
                 )
             }
         }
+        if (showJumpDialog) {
+            AlertDialog(
+                onDismissRequest = { showJumpDialog = false },
+                containerColor = MushafPaper,
+                title = { Text("الانتقال إلى صفحة", color = MushafGreenDeep) },
+                text = {
+                    OutlinedTextField(
+                        value = jumpPageText,
+                        onValueChange = { jumpPageText = it.filter(Char::isDigit).take(3) },
+                        label = { Text("رقم الصفحة من 1 إلى 604") },
+                        singleLine = true
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val page = jumpPageText.toIntOrNull()
+                        if (page != null && page in 1..604) {
+                            readerScope.launch { pagerState.animateScrollToPage(page - 1) }
+                            showJumpDialog = false
+                            jumpPageText = ""
+                        }
+                    }) { Text("انتقال", color = MushafGreenDeep) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showJumpDialog = false }) { Text("إلغاء") }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReaderHeader(
+    pageLabel: String,
+    onSearch: () -> Unit,
+    onBookmarks: () -> Unit,
+    onSettings: () -> Unit,
+    onIncrease: () -> Unit,
+    onDecrease: () -> Unit
+) {
+    Column(
+        Modifier.fillMaxWidth()
+            .background(Brush.verticalGradient(listOf(Color(0xFF063A2C), Color(0xFF001F18))))
+            .border(BorderStroke(1.dp, MushafGold))
+            .padding(horizontal = 12.dp, vertical = 7.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                ReaderIconButton(onClick = onSettings, description = "المزيد") {
+                    Icon(Icons.Default.MoreVert, null, tint = MushafGold)
+                }
+                ReaderIconButton(onClick = onBookmarks, description = "العلامات") {
+                    Icon(Icons.Default.Bookmark, null, tint = MushafGold)
+                }
+                ReaderIconButton(onClick = onSearch, description = "البحث") {
+                    Icon(Icons.Default.Search, null, tint = MushafGold)
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("المسلم", color = MushafGold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text("القرآن الكريم والأدعية", color = MushafPaper, fontSize = 12.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReaderIconButton(onClick = onDecrease, description = "تصغير الخط") {
+                    Text("A−", color = MushafGold, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(5.dp))
+                ReaderIconButton(onClick = onIncrease, description = "تكبير الخط") {
+                    Text("A+", color = MushafGold, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Box(Modifier.fillMaxWidth().padding(top = 5.dp).height(1.dp).background(MushafGold.copy(alpha = .8f)))
+        Text("صفحة $pageLabel", color = MushafPaper, fontSize = 10.sp,
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 3.dp))
+    }
+}
+
+@Composable
+private fun ReaderBottomBar(
+    onMore: () -> Unit,
+    onBookmarks: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onJump: () -> Unit,
+    pageLabel: String
+) {
+    Surface(color = Color(0xFF00251D), tonalElevation = 4.dp) {
+        Column(Modifier.fillMaxWidth().border(1.dp, MushafGold, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+            .padding(horizontal = 10.dp, vertical = 9.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly) {
+                ReaderBottomAction("المزيد", Icons.Default.MoreVert, onMore)
+                ReaderBottomAction("علامات", Icons.Default.Bookmark, onBookmarks)
+                ReaderBottomAction("السابق", Icons.AutoMirrored.Filled.ArrowBack, onPrevious)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("صفحة $pageLabel", color = MushafGold, fontSize = 10.sp)
+                    Text("المصحف", color = MushafPaper, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                ReaderBottomAction("التالي", Icons.AutoMirrored.Filled.ArrowForward, onNext)
+                ReaderBottomAction("إلى صفحة", Icons.Default.Add, onJump)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderBottomAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 3.dp, vertical = 2.dp)) {
+        Icon(icon, contentDescription = label, tint = MushafGold, modifier = Modifier.size(22.dp))
+        Text(label, color = MushafPaper, fontSize = 9.sp)
     }
 }
 
@@ -142,9 +271,9 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
 private fun ReaderIconButton(onClick: () -> Unit, description: String, content: @Composable () -> Unit) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(42.dp).border(
-            BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.8f)), CircleShape
-        ).semantics { contentDescription = description }
+        modifier = Modifier.size(42.dp)
+            .border(BorderStroke(1.dp, MushafGold.copy(alpha = 0.9f)), CircleShape)
+            .semantics { contentDescription = description }
     ) { content() }
 }
 
@@ -154,6 +283,95 @@ fun highlightSuraId(suraId: Int, currentPage: Int, initialPage: Int): Int =
 fun highlightAyahId(ayahId: Int, currentPage: Int, initialPage: Int): Int =
     if (currentPage == initialPage) ayahId else -1
 
+@Composable
+private fun QuranCornerOrnaments(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val gold = MushafGold.copy(alpha = 0.92f)
+        val unit = 1.dp.toPx()
+        val span = 43.dp.toPx()
+        val stroke = Stroke(width = 1.15.dp.toPx())
+        val corners = listOf(
+            Triple(0f, 0f, Pair(1f, 1f)),
+            Triple(size.width, 0f, Pair(-1f, 1f)),
+            Triple(0f, size.height, Pair(1f, -1f)),
+            Triple(size.width, size.height, Pair(-1f, -1f))
+        )
+        corners.forEach { (ox, oy, sign) ->
+            fun pt(x: Float, y: Float) = androidx.compose.ui.geometry.Offset(
+                ox + x * sign.first, oy + y * sign.second
+            )
+            val path = Path().apply {
+                moveTo(pt(0f, span).x, pt(0f, span).y)
+                cubicTo(
+                    pt(5f * unit, 13f * unit).x, pt(5f * unit, 13f * unit).y,
+                    pt(13f * unit, 5f * unit).x, pt(13f * unit, 5f * unit).y,
+                    pt(span, 0f).x, pt(span, 0f).y
+                )
+                moveTo(pt(0f, 29f * unit).x, pt(0f, 29f * unit).y)
+                cubicTo(
+                    pt(10f * unit, 27f * unit).x, pt(10f * unit, 27f * unit).y,
+                    pt(27f * unit, 10f * unit).x, pt(27f * unit, 10f * unit).y,
+                    pt(29f * unit, 0f).x, pt(29f * unit, 0f).y
+                )
+                moveTo(pt(4f * unit, 38f * unit).x, pt(4f * unit, 38f * unit).y)
+                cubicTo(
+                    pt(18f * unit, 37f * unit).x, pt(18f * unit, 37f * unit).y,
+                    pt(37f * unit, 18f * unit).x, pt(37f * unit, 18f * unit).y,
+                    pt(38f * unit, 4f * unit).x, pt(38f * unit, 4f * unit).y
+                )
+            }
+            drawPath(path, gold, style = stroke)
+            drawCircle(gold, radius = 2.1.dp.toPx(), center = pt(18f * unit, 18f * unit))
+            drawLine(gold, pt(12f * unit, 18f * unit), pt(24f * unit, 18f * unit), strokeWidth = 0.8.dp.toPx())
+            drawLine(gold, pt(18f * unit, 12f * unit), pt(18f * unit, 24f * unit), strokeWidth = 0.8.dp.toPx())
+        }
+    }
+}
+
+@Composable
+private fun QuranOrnamentalDivider() {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Box(Modifier.weight(1f).height(1.dp).background(
+            Brush.horizontalGradient(listOf(Color.Transparent, MushafGold.copy(alpha = .9f)))
+        ))
+        Text("❧", color = MushafGold, fontSize = 19.sp, modifier = Modifier.padding(horizontal = 9.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(
+            Brush.horizontalGradient(listOf(MushafGold.copy(alpha = .9f), Color.Transparent))
+        ))
+    }
+}
+
+@Composable
+private fun SuraInfoRibbon(
+    suraName: String,
+    juzLabel: String,
+    revelation: String
+) {
+    Row(
+        Modifier.fillMaxWidth()
+            .background(
+                Brush.horizontalGradient(listOf(Color(0xFF073D2F), Color(0xFF001F18), Color(0xFF073D2F))),
+                RoundedCornerShape(50)
+            )
+            .border(1.3.dp, MushafGold, RoundedCornerShape(50))
+            .padding(horizontal = 11.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(juzLabel, color = MushafPaper, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
+            Text("سورة $suraName", color = MushafGold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text(revelation, color = MushafPaper, fontSize = 10.sp)
+        }
+        Text("۞", color = MushafGold, fontSize = 19.sp)
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun MushafPage(
     ayahsOnPage: List<Pair<QuranSura, QuranAyah>>,
@@ -166,17 +384,10 @@ fun MushafPage(
     onBookmark: (Int, Int, Int) -> Unit = { _, _, _ -> }
 ) {
     val scrollState = rememberScrollState()
-    val gold = MaterialTheme.colorScheme.secondary
     val context = LocalContext.current
+    val quranFontFamily = rememberQuranFontFamily()
     val first = ayahsOnPage.firstOrNull()
     val dates = remember { readerDateLabels() }
-    val pageTitle = first?.let {
-        "سورة ${it.first.name}  •  الجزء ${convertNumberToArabic(juzNumberFor(it.first.id, it.second.id))}"
-    } ?: "المصحف الشريف"
-    val suraTypeTitle = first?.let {
-        "سورة ${it.first.name}  •  ${if (it.first.type.equals("Meccan", true)) "مكية" else "مدنية"}"
-    }.orEmpty()
-
     val annotated = buildAnnotatedString {
         var previousSura = -1
         ayahsOnPage.forEach { (sura, ayah) ->
@@ -185,15 +396,19 @@ fun MushafPage(
                 previousSura = sura.id
                 if (!isFirstSuraOnPage) {
                     append("\n")
-                    append("۞  سورة ${sura.name}  ۞\n")
+                    withStyle(SpanStyle(color = MushafGold, fontWeight = FontWeight.Bold)) {
+                        append("۞  سورة ${sura.name}  ۞\n")
+                    }
                 }
                 if (ayah.bismillah != null && sura.id != 1 && sura.id != 9) {
-                    append(ayah.bismillah)
-                    append("\n")
+                    withStyle(SpanStyle(color = MushafInk, fontWeight = FontWeight.Medium)) {
+                        append(ayah.bismillah)
+                        append("\n")
+                    }
                 }
             }
             val isHighlighted = sura.id == highlightSuraId && ayah.id == highlightAyahId
-            if (isHighlighted) pushStyle(SpanStyle(background = gold.copy(alpha = 0.16f)))
+            if (isHighlighted) pushStyle(SpanStyle(background = MushafGold.copy(alpha = 0.18f)))
             appendTajweedCharacters(ayah.text, if (tajweedEnabled) tajweedProvider(sura.id, ayah.id) else emptyList())
             if (isHighlighted) pop()
             append(" ")
@@ -201,72 +416,121 @@ fun MushafPage(
             append("  ")
         }
     }
-    val inlineContent = remember(ayahsOnPage, gold, onBookmark, pageNumber, context) {
+
+    val inlineContent = remember(ayahsOnPage, onBookmark, pageNumber, context) {
         ayahsOnPage.associate { (sura, ayah) ->
             "ayah_${sura.id}_${ayah.id}" to InlineTextContent(
-                Placeholder(width = 30.sp, height = 30.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.Center)
+                Placeholder(width = 35.sp, height = 35.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.Center)
             ) {
                 Box(
-                    modifier = Modifier.size(27.dp)
-                        .border(1.4.dp, gold, CircleShape)
+                    modifier = Modifier.size(29.dp)
+                        .border(1.6.dp, MushafGold, CircleShape)
+                        .background(MushafPaper, CircleShape)
                         .clickable {
                             onBookmark(sura.id, ayah.id, pageNumber)
                             Toast.makeText(context, "تم حفظ علامة المتابعة", Toast.LENGTH_SHORT).show()
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(convertNumberToArabic(ayah.id), color = gold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(convertNumberToArabic(ayah.id), color = MushafGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scrollState).padding(horizontal = 12.dp, vertical = 10.dp)
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(scrollState)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-                .border(1.5.dp, gold, RoundedCornerShape(16.dp))
-                .padding(horizontal = 12.dp, vertical = 10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(dates.first, color = gold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
-                Text(dates.second, color = gold, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+        IslamicPaperFrame(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(dates.second, color = MushafGreenDeep, fontSize = 8.sp, fontWeight = FontWeight.Medium)
+                    Text("المصحف الشريف", color = MushafGreenDeep, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Text(dates.first, color = MushafGreenDeep, fontSize = 8.sp, fontWeight = FontWeight.Medium)
+                }
+                Spacer(Modifier.height(8.dp))
+                SuraInfoRibbon(
+                    suraName = first?.first?.name ?: "المصحف",
+                    juzLabel = "الجزء ${convertNumberToArabic(first?.let { juzNumberFor(it.first.id, it.second.id) } ?: 1)}",
+                    revelation = if (first?.first?.type.equals("Meccan", true)) "مكية" else "مدنية"
+                )
+                QuranOrnamentalDivider()
+                if (first != null && first.second.id == 1 && first.first.id != 1 && first.first.id != 9) {
+                    Text(
+                        text = first.second.bismillah ?: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+                        color = MushafInk,
+                        fontSize = (fontSize + 4).sp,
+                        fontWeight = FontWeight.SemiBold,
+                        fontFamily = quranFontFamily,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                    )
+                    QuranOrnamentalDivider()
+                }
+                Spacer(Modifier.height(5.dp))
+                Text(
+                    text = annotated,
+                    inlineContent = inlineContent,
+                    color = MushafInk,
+                    fontSize = fontSize.sp,
+                    fontFamily = quranFontFamily,
+                    textAlign = TextAlign.Justify,
+                    lineHeight = (fontSize * 1.95f).sp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 3.dp)
+                )
+                Spacer(Modifier.height(8.dp))
+                Text("۞  ${convertNumberToArabic(pageNumber)}  ۞", color = MushafGold, fontSize = 15.sp)
             }
-            Spacer(Modifier.height(9.dp))
-            if (tajweedEnabled) {
-                TajweedLegendBar()
-                Spacer(Modifier.height(10.dp))
+            QuranCornerOrnaments(Modifier.matchParentSize())
             }
-            Text(
-                text = pageTitle,
-                color = gold,
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
-            )
-            Text(
-                text = suraTypeTitle,
-                color = gold,
-                fontSize = (fontSize + 2).sp,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
-            )
-            Text(
-                text = annotated,
-                inlineContent = inlineContent,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = fontSize.sp,
-                textAlign = TextAlign.Justify,
-                lineHeight = (fontSize * 1.9f).sp,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-            )
+        }
+
+        if (tajweedEnabled) {
+            Spacer(Modifier.height(10.dp))
+            IslamicGreenPanel(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Bookmark, contentDescription = null, tint = MushafGold)
+                        Spacer(Modifier.width(7.dp))
+                        Text("مفتاح التجويد", color = MushafGold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.layout.FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
+                    ) {
+                        tajweedLegend.forEach { item ->
+                            Column(
+                                modifier = Modifier.widthIn(min = 92.dp, max = 118.dp)
+                                    .heightIn(min = 74.dp)
+                                    .border(0.8.dp, item.color.copy(alpha = .75f), RoundedCornerShape(13.dp))
+                                    .background(Color(0xFF05291F), RoundedCornerShape(13.dp))
+                                    .padding(horizontal = 7.dp, vertical = 7.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    Box(Modifier.size(9.dp).background(item.color, CircleShape))
+                                    Text(item.label, color = MushafPaper, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Text(item.description, color = MushafPaper.copy(alpha = .88f),
+                                    fontSize = 9.sp, lineHeight = 12.sp, textAlign = TextAlign.Center)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -279,17 +543,29 @@ private fun androidx.compose.ui.text.AnnotatedString.Builder.appendTajweedCharac
         append(text)
         return
     }
+    val safeAnnotations = annotations.mapNotNull { annotation ->
+        var start = annotation.start.coerceIn(0, text.length)
+        var end = annotation.end.coerceIn(start, text.length)
+        while (start < end && text[start].isWhitespace()) start++
+        while (end > start && text[end - 1].isWhitespace()) end--
+        if (start == end) {
+            val next = annotation.end.coerceIn(0, text.length)
+            if (next < text.length && !text[next].isWhitespace()) {
+                start = next
+                end = next + 1
+            }
+        }
+        if (start < end) annotation.copy(start = start, end = end) else null
+    }
     var index = 0
     while (index < text.length) {
-        val active = annotations
-            .filter { index >= it.start && index < it.end }
-            .maxByOrNull { it.end - it.start }
+        val active = safeAnnotations.filter { index >= it.start && index < it.end }
+            .maxWithOrNull(compareBy<TajweedAnnotation> { tajweedRulePriority(it.rule) }.thenBy { it.end - it.start })
         val color = active?.let { tajweedRuleColor(it.rule) }
         var end = index + 1
         while (end < text.length) {
-            val next = annotations
-                .filter { end >= it.start && end < it.end }
-                .maxByOrNull { it.end - it.start }
+            val next = safeAnnotations.filter { end >= it.start && end < it.end }
+                .maxWithOrNull(compareBy<TajweedAnnotation> { tajweedRulePriority(it.rule) }.thenBy { it.end - it.start })
             if (next?.rule != active?.rule) break
             end++
         }
@@ -310,55 +586,41 @@ fun TajweedAyahText(
     lineHeight: androidx.compose.ui.unit.TextUnit = (fontSize * 1.65f).sp,
     modifier: Modifier = Modifier
 ) {
-    val gold = MaterialTheme.colorScheme.secondary
+    val quranFontFamily = rememberQuranFontFamily()
     val annotated = buildAnnotatedString {
-        if (highlight) pushStyle(SpanStyle(background = gold.copy(alpha = 0.17f)))
+        if (highlight) pushStyle(SpanStyle(background = MushafGold.copy(alpha = 0.17f)))
         appendTajweedCharacters(text, annotations)
         if (highlight) pop()
         append("  ۞${convertNumberToArabic(verseNumber)}  ")
     }
-    Text(
-        text = annotated,
-        color = MaterialTheme.colorScheme.onSurface,
-        fontSize = fontSize.sp,
-        textAlign = textAlign,
-        lineHeight = lineHeight,
-        modifier = modifier.padding(vertical = 2.dp)
-    )
+    Text(text = annotated, color = MushafInk, fontSize = fontSize.sp,
+        fontFamily = quranFontFamily, textAlign = textAlign, lineHeight = lineHeight,
+        modifier = modifier.padding(vertical = 2.dp))
+}
+
+private fun tajweedRulePriority(rule: String): Int = when {
+    rule == "iqlab" -> 100
+    rule.startsWith("ikhfa") -> 90
+    rule.startsWith("idghaam") -> 80
+    rule == "qalqalah" -> 70
+    rule.startsWith("madd") -> 60
+    rule == "ghunnah" -> 50
+    rule == "hamzat_wasl" || rule == "lam_shamsiyyah" -> 30
+    rule == "silent" -> 10
+    else -> 20
 }
 
 private fun tajweedRuleColor(rule: String): Color = when (rule) {
-    "ghunnah", "idghaam_ghunnah", "idghaam_shafawi" -> Color(0xFF26A69A)
-    "ikhfa", "ikhfa_shafawi" -> Color(0xFFAB47BC)
-    "iqlab" -> Color(0xFFFFA726)
-    "qalqalah" -> Color(0xFF5C6BC0)
-    "idghaam_no_ghunnah", "idghaam_mutajanisayn", "idghaam_mutaqaribayn" -> Color(0xFF66BB6A)
-    "madd_2", "madd_6", "madd_246", "madd_munfasil", "madd_muttasil" -> Color(0xFFEF5350)
-    "hamzat_wasl", "lam_shamsiyyah", "silent" -> Color(0xFF42A5F5)
-    else -> Color(0xFF26A69A)
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun TajweedLegendBar() {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        tonalElevation = 1.dp,
-        shape = RoundedCornerShape(12.dp)
-    ) {
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(11.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            tajweedLegend.forEach { item ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Box(Modifier.size(8.dp).background(item.color, CircleShape))
-                    Text(item.label, color = item.color, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
-    }
+    "ghunnah" -> Color(0xFF168FC9)
+    "idghaam_ghunnah", "idghaam_shafawi" -> Color(0xFF258A57)
+    "ikhfa", "ikhfa_shafawi" -> Color(0xFF8B35A6)
+    "iqlab" -> Color(0xFFE58B18)
+    "qalqalah" -> Color(0xFF315BC0)
+    "idghaam_no_ghunnah", "idghaam_mutajanisayn", "idghaam_mutaqaribayn" -> Color(0xFF248B48)
+    "madd_2", "madd_6", "madd_246", "madd_munfasil", "madd_muttasil" -> Color(0xFFD83B35)
+    "hamzat_wasl", "lam_shamsiyyah" -> Color(0xFF277BB5)
+    "silent" -> Color(0xFF777777)
+    else -> Color(0xFF258A57)
 }
 
 private val juzStarts = listOf(

@@ -24,6 +24,6 @@ class AdeyatiTests {
                 SplashScreen()
             }
         }
-        composeTestRule.onNodeWithText("المسلم").assertExists()
+        composeTestRule.onNodeWithText("أدعيتي").assertExists()
     }
 }

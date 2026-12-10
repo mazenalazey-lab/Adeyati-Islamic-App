@@ -1,0 +1,25 @@
+حزمة تحديث واجهة تطبيق المسلم
+
+ملفات التطبيق:
+app/src/main/java/com/example/ui/AyahFocusScreen.kt
+app/src/main/java/com/example/ui/BookmarksScreen.kt
+app/src/main/java/com/example/ui/CategoriesScreen.kt
+app/src/main/java/com/example/ui/DuaListScreen.kt
+app/src/main/java/com/example/ui/FavoritesScreen.kt
+app/src/main/java/com/example/ui/HomeScreen.kt
+app/src/main/java/com/example/ui/IslamicOrnament.kt
+app/src/main/java/com/example/ui/QuranIndexScreen.kt
+app/src/main/java/com/example/ui/QuranReaderScreen.kt
+app/src/main/java/com/example/ui/SearchScreen.kt
+app/src/main/java/com/example/ui/SettingsScreen.kt
+app/src/main/java/com/example/ui/SplashScreen.kt
+app/src/main/java/com/example/ui/TajweedGuideScreen.kt
+app/src/main/java/com/example/ui/theme/Color.kt
+app/src/main/java/com/example/ui/theme/Theme.kt
+app/src/main/java/com/example/ui/theme/Type.kt
+app/src/main/assets/fonts/uthmanic_hafs.ttf
+
+مرفقات التوثيق:
+FONT-LICENSE.txt
+QUALITY-AND-INTEGRATION-REPORT-AR.md
+TERMUX-UPLOAD-AR.md

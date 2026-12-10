@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -18,70 +17,43 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.ui.theme.MushafGold
+import com.example.ui.theme.MushafGreen
+import com.example.ui.theme.MushafPaper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CategoriesScreen(navController: NavController, viewModel: MainViewModel) {
-    val categories = viewModel.categories
-    val gold = MaterialTheme.colorScheme.secondary
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            TopAppBar(
-                title = { Text("أنواع الأدعية", fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = gold,
-                    navigationIconContentColor = gold
-                )
-            )
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
+    Scaffold(containerColor = MushafPaper, topBar = {
+        TopAppBar(title = { Text("أنواع الأدعية", color = MushafGold, fontWeight = FontWeight.Bold) },
+            navigationIcon = { IconButton(onClick = { navController.navigateUp() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = MushafGold)
+            } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MushafGreen))
+    }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)) {
             item {
-                Text(
-                    "اختر التصنيف للوصول إلى الأدعية المرتبطة به",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(bottom = 6.dp, start = 4.dp)
-                )
+                IslamicGreenPanel(Modifier.fillMaxWidth()) {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("۞  أبواب الدعاء  ۞", color = MushafGold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                        Text("اختر التصنيف للوصول إلى الأدعية", color = MushafPaper, fontSize = 13.sp)
+                    }
+                }
             }
-            items(categories, key = { it.id }) { category ->
-                Card(
-                    modifier = Modifier.fillMaxWidth().clickable(
-                        onClickLabel = "عرض أدعية ${category.nameArabic}"
-                    ) { navController.navigate("category_duas/${category.id}") },
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, gold.copy(alpha = 0.55f)),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = gold, modifier = Modifier.size(25.dp))
-                        Spacer(Modifier.width(14.dp))
+            items(viewModel.categories, key = { it.id }) { category ->
+                Card(Modifier.fillMaxWidth().clickable { navController.navigate("category_duas/${category.id}") },
+                    border = BorderStroke(1.2.dp, MushafGold),
+                    colors = CardDefaults.cardColors(containerColor = MushafPaper)) {
+                    Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = MushafGold, modifier = Modifier.size(27.dp))
+                        Spacer(Modifier.width(13.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(category.nameArabic, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-                                color = MaterialTheme.colorScheme.onSurface)
-                            if (category.description.isNotBlank()) {
-                                Text(category.description, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2)
-                            }
-                            Text("${category.duaIds.size} أدعية", fontSize = 12.sp, color = gold)
+                            Text(category.nameArabic, color = MushafGreen, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                            if (category.description.isNotBlank()) Text(category.description,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 2)
+                            Text("${convertNumberToArabic(category.duaIds.size)} أدعية", color = MushafGold, fontSize = 12.sp)
                         }
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = gold)
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null, tint = MushafGold)
                     }
                 }
             }

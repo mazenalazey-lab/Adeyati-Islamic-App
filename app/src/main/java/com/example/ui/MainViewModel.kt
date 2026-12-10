@@ -99,12 +99,12 @@ fun buildUiDua(duaId: String): UiDua? =
         viewModelScope.launch { bookmarksDao.delete(id) }
     }
 
-    suspend fun searchQuran(query: String): List<Pair<QuranSura, QuranAyah>> =
+    suspend fun searchQuran(query: String, surahId: Int? = null): List<Pair<QuranSura, QuranAyah>> =
         withContext(kotlinx.coroutines.Dispatchers.Default) {
             if (query.isBlank()) return@withContext emptyList()
             val results = mutableListOf<Pair<QuranSura, QuranAyah>>()
             val normalizedQuery = normalizeArabicText(query)
-            for (sura in quranSuras) {
+            for (sura in quranSuras.filter { surahId == null || it.id == surahId }) {
                 for (ayah in sura.ayas) {
                     val text = normalizeArabicText(ayah.textSearch ?: ayah.text)
                     if (text.contains(normalizedQuery)) results.add(sura to ayah)

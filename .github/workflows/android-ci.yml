@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -43,7 +44,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Validate Quran and dua assets (offline)
+      - name: Validate Quran and dua assets
         run: |
           python validation/validate_quran.py
           python validation/validate_tajweed.py
@@ -58,7 +59,7 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --no-daemon
 
-      - name: Upload APK artifact
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Adeyati-debug-${{ github.sha }}
@@ -66,11 +67,44 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Publish APK to GitHub Release for version tags
+      - name: Prepare release signing key
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || {
+            echo "KEYSTORE_BASE64 secret is missing"
+            exit 1
+          }
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/muslim-release-key.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/muslim-release-key.jks" >> "$GITHUB_ENV"
+
+      - name: Build signed Release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_PASSWORD"
+          test -n "$KEY_ALIAS"
+          test -n "$KEY_PASSWORD"
+          gradle :app:assembleRelease --no-daemon
+
+      - name: Upload signed Release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: Adeyati-release-${{ github.ref_name }}
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish signed APK to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/debug/*.apk \
+          gh release create "$GITHUB_REF_NAME" app/build/outputs/apk/release/*.apk \
             --title "Adeyati $GITHUB_REF_NAME" \
-            --notes "Automated Android build from commit $GITHUB_SHA. Debug-signed APK for testing."
+            --notes "Official signed Android release. Built from commit $GITHUB_SHA."

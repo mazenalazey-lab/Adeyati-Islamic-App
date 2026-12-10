@@ -69,6 +69,13 @@ fun AppNavHost(viewModel: MainViewModel = viewModel()) {
         composable("search") {
             SearchScreen(navController, viewModel)
         }
+        composable(
+            route = "search_surah/{suraId}",
+            arguments = listOf(navArgument("suraId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val suraId = backStackEntry.arguments?.getInt("suraId")
+            SearchScreen(navController, viewModel, suraId)
+        }
         composable("favorites") {
             FavoritesScreen(navController, viewModel)
         }

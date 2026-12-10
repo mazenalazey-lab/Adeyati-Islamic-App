@@ -29,48 +29,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.data.UiDua
+import com.example.ui.theme.MushafGold
+import com.example.ui.theme.MushafGreen
+import com.example.ui.theme.MushafInk
+import com.example.ui.theme.MushafPaper
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DuaListScreen(title: String, duas: List<UiDua>, navController: NavController, viewModel: MainViewModel) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                    navigationIconContentColor = MaterialTheme.colorScheme.secondary
-                )
-            )
-        }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            val groupedDuas = duas.groupBy { it.subtitle }
-            groupedDuas.forEach { (subtitle, duaList) ->
-                if (subtitle != null) {
-                    item(key = "header_$subtitle") {
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.secondary,
-                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                        )
+    Scaffold(containerColor = MushafPaper, topBar = {
+        TopAppBar(title = { Text(title, color = MushafGold, fontWeight = FontWeight.Bold) },
+            navigationIcon = { IconButton(onClick = { navController.navigateUp() }) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "رجوع", tint = MushafGold)
+            } }, colors = TopAppBarDefaults.topAppBarColors(containerColor = MushafGreen))
+    }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(13.dp),
+            verticalArrangement = Arrangement.spacedBy(11.dp)) {
+            val grouped = duas.groupBy { it.subtitle }
+            grouped.forEach { (subtitle, list) ->
+                if (subtitle != null) item(key = "header_$subtitle") {
+                    IslamicGreenPanel(Modifier.fillMaxWidth()) {
+                        Text(subtitle, color = MushafGold, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     }
                 }
-                items(duaList, key = { it.id }) { dua ->
-                    DuaCard(dua, navController, viewModel, showSubtitle = false)
-                }
+                items(list, key = { it.id }) { DuaCard(it, navController, viewModel, showSubtitle = false) }
             }
         }
     }
@@ -80,40 +62,24 @@ fun DuaListScreen(title: String, duas: List<UiDua>, navController: NavController
 fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, showSubtitle: Boolean = true) {
     val context = LocalContext.current
     val isFavorite by viewModel.isFavorite(dua.id).collectAsState(initial = false)
-    val gold = MaterialTheme.colorScheme.secondary
     val tajweedEnabled by viewModel.tajweedEnabled.collectAsState()
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        border = BorderStroke(1.dp, gold.copy(alpha = 0.45f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+    IslamicPaperFrame(Modifier.fillMaxWidth()) {
+        Column {
             if (showSubtitle && dua.subtitle != null) {
-                Text(dua.subtitle, color = gold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(dua.subtitle, color = MushafGold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Spacer(Modifier.height(4.dp))
             }
-            Text(dua.title, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = gold)
-            Spacer(Modifier.height(12.dp))
-
-            // Render every referenced ayah separately so its verse number and tajweed remain visible.
+            Text(dua.title, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = MushafGreen)
+            Spacer(Modifier.height(10.dp))
             dua.ayahReferences.forEach { ref ->
-                val ayahText = viewModel.getAyahText(ref.surahNumber, ref.ayahNumber)
-                if (ayahText.isNotBlank()) {
-                    TajweedAyahText(
-                        text = ayahText,
-                        annotations = if (tajweedEnabled) viewModel.getTajweedAnnotations(ref.surahNumber, ref.ayahNumber) else emptyList(),
-                        verseNumber = ref.ayahNumber,
-                        fontSize = 22f,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
-                    )
-                }
+                val text = viewModel.getAyahText(ref.surahNumber, ref.ayahNumber)
+                if (text.isNotBlank()) TajweedAyahText(
+                    text = text,
+                    annotations = if (tajweedEnabled) viewModel.getTajweedAnnotations(ref.surahNumber, ref.ayahNumber) else emptyList(),
+                    verseNumber = ref.ayahNumber, fontSize = 22f, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                )
             }
-
-            Spacer(Modifier.height(8.dp))
             val first = dua.ayahReferences.firstOrNull()
             val last = dua.ayahReferences.lastOrNull()
             val sura = first?.let { viewModel.getSura(it.surahNumber) }
@@ -122,68 +88,35 @@ fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, 
                 first == last -> "سورة ${sura?.name.orEmpty()} • الآية ${convertNumberToArabic(first.ayahNumber)}"
                 else -> "سورة ${sura?.name.orEmpty()} • الآيات ${convertNumberToArabic(first.ayahNumber)}–${convertNumberToArabic(last?.ayahNumber ?: first.ayahNumber)}"
             }
-            Text(refText, fontSize = 12.sp, color = gold, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.height(8.dp))
-            Text(dua.meaning, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 22.sp)
-
-            Spacer(Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    DuaRoundIconButton("نسخ", onClick = {
+            Text(refText, fontSize = 12.sp, color = MushafGold, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(7.dp))
+            Text(dua.meaning, fontSize = 14.sp, color = MushafGreen, lineHeight = 23.sp)
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    IconButton(onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("Dua", dua.quranText))
                         Toast.makeText(context, "تم النسخ", Toast.LENGTH_SHORT).show()
-                    }) {
-                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = gold)
+                    }, modifier = Modifier.semantics { contentDescription = "نسخ الدعاء" }) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, tint = MushafGreen)
                     }
-                    DuaRoundIconButton(if (isFavorite) "إزالة من المفضلة" else "إضافة للمفضلة", onClick = {
+                    IconButton(onClick = {
                         val type = if (dua.subtitle != null) "prophet_dua" else "quranic_dua"
                         viewModel.toggleFavorite(dua.id, type, isFavorite)
-                    }) {
-                        Icon(
-                            imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                            contentDescription = null,
-                            tint = if (isFavorite) gold else MaterialTheme.colorScheme.onSurface
-                        )
+                    }, modifier = Modifier.semantics { contentDescription = "المفضلة" }) {
+                        Icon(if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                            contentDescription = null, tint = if (isFavorite) MushafGold else MushafGreen)
                     }
                 }
-                Button(
-                    onClick = {
-                        first?.let { navController.navigate("ayah_focus/${it.surahNumber}/${it.ayahNumber}") }
-                    },
+                Button(onClick = { first?.let { navController.navigate("ayah_focus/${it.surahNumber}/${it.ayahNumber}") } },
                     shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = gold)
-                ) {
+                    colors = ButtonDefaults.buttonColors(containerColor = MushafGreen, contentColor = MushafGold)) {
                     Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(5.dp))
                     Text("الذهاب للآية")
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DuaRoundIconButton(
-    description: String,
-    onClick: () -> Unit,
-    content: @Composable () -> Unit
-) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier.size(42.dp).semantics { contentDescription = description },
-    ) {
-        Surface(
-            modifier = Modifier.size(38.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.7f))
-        ) {
-            Box(contentAlignment = Alignment.Center) { content() }
         }
     }
 }
