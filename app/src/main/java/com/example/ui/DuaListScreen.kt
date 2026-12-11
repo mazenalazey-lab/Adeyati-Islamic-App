@@ -69,7 +69,7 @@ fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, 
                 Text(dua.subtitle, color = MushafGold, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                 Spacer(Modifier.height(4.dp))
             }
-            Text(dua.title, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = MushafGreen)
+            Text(dua.title, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = MushafGreen)
             Spacer(Modifier.height(10.dp))
             dua.ayahReferences.forEach { ref ->
                 val text = viewModel.getAyahText(ref.surahNumber, ref.ayahNumber)
@@ -80,17 +80,20 @@ fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, 
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
                 )
             }
-            val first = dua.ayahReferences.firstOrNull()
-            val last = dua.ayahReferences.lastOrNull()
-            val sura = first?.let { viewModel.getSura(it.surahNumber) }
-            val refText = when {
-                first == null -> ""
-                first == last -> "سورة ${sura?.name.orEmpty()} • الآية ${convertNumberToArabic(first.ayahNumber)}"
-                else -> "سورة ${sura?.name.orEmpty()} • الآيات ${convertNumberToArabic(first.ayahNumber)}–${convertNumberToArabic(last?.ayahNumber ?: first.ayahNumber)}"
+            val refText = formatDuaReferences(dua.ayahReferences) { surahNumber ->
+                viewModel.getSura(surahNumber)?.name ?: "السورة $surahNumber"
             }
-            Text(refText, fontSize = 12.sp, color = MushafGold, fontWeight = FontWeight.Medium)
+            if (refText.isNotBlank()) {
+                Text(
+                    refText,
+                    fontSize = 12.sp,
+                    color = MushafGold,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 19.sp
+                )
+            }
             Spacer(Modifier.height(7.dp))
-            Text(dua.meaning, fontSize = 14.sp, color = MushafGreen, lineHeight = 23.sp)
+            Text(dua.meaning, fontSize = 15.sp, color = MushafGreen, lineHeight = 26.sp)
             Spacer(Modifier.height(12.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -119,4 +122,27 @@ fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, 
             }
         }
     }
+}
+
+
+private fun formatDuaReferences(
+    references: List<com.example.data.AyahRef>,
+    surahName: (Int) -> String
+): String {
+    return references
+        .distinct()
+        .groupBy { it.surahNumber }
+        .entries
+        .joinToString("  •  ") { (surahNumber, refs) ->
+            val ayahs = refs.map { it.ayahNumber }.distinct().sorted()
+            val ayahLabel = when {
+                ayahs.size == 1 -> "الآية ${convertNumberToArabic(ayahs.first())}"
+                ayahs.size == 2 && ayahs[1] == ayahs[0] + 1 ->
+                    "الآيتان ${convertNumberToArabic(ayahs.first())}–${convertNumberToArabic(ayahs.last())}"
+                ayahs.size > 1 && ayahs.zipWithNext().all { (a, b) -> b == a + 1 } ->
+                    "الآيات ${convertNumberToArabic(ayahs.first())}–${convertNumberToArabic(ayahs.last())}"
+                else -> "الآيات ${ayahs.joinToString("، ") { convertNumberToArabic(it) }}"
+            }
+            "سورة ${surahName(surahNumber)} — $ayahLabel"
+        }
 }

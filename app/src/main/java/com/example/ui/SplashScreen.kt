@@ -33,7 +33,7 @@ fun SplashScreen() {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("۞", color = MushafGold, fontSize = 58.sp)
-            Text("المسلم", color = MushafGold, fontSize = 43.sp, fontWeight = FontWeight.Bold)
+            Text("مسلم", color = MushafGold, fontSize = 43.sp, fontWeight = FontWeight.Bold)
             Text(
                 "القرآن الكريم والأدعية",
                 color = MushafPaper,

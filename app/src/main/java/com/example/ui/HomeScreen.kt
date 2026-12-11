@@ -49,7 +49,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
             TopAppBar(
                 title = {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("المسلم", fontWeight = FontWeight.Bold, color = MushafGold, fontSize = 27.sp)
+                        Text("مسلم", fontWeight = FontWeight.Bold, color = MushafGold, fontSize = 27.sp)
                         Text("القرآن الكريم والأدعية", color = MushafPaper, fontSize = 12.sp)
                     }
                 },
@@ -70,14 +70,14 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 148.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 28.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(15.dp),
             modifier = Modifier.fillMaxSize().padding(padding)
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 IslamicGreenPanel(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("۞", color = MushafGold, fontSize = 27.sp)
+                        Text("✦", color = MushafGold, fontSize = 27.sp)
                         Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
                             color = MushafPaper, fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
                             textAlign = TextAlign.Center)
@@ -89,7 +89,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
             items(menuItems.size) { index ->
                 val item = menuItems[index]
                 Card(
-                    modifier = Modifier.fillMaxWidth().height(132.dp)
+                    modifier = Modifier.fillMaxWidth().height(144.dp)
                         .clickable { navController.navigate(item.route) },
                     shape = RoundedCornerShape(17.dp),
                     border = BorderStroke(1.4.dp, MushafGold),
@@ -97,12 +97,12 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                     elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxSize().padding(12.dp),
+                        modifier = Modifier.fillMaxSize().padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
                         Box(
-                            modifier = Modifier.size(57.dp)
+                            modifier = Modifier.size(60.dp)
                                 .background(
                                     Brush.verticalGradient(listOf(MushafGreen, MushafGreenDeep)),
                                     CircleShape
@@ -112,7 +112,7 @@ fun HomeScreen(navController: NavController, viewModel: MainViewModel) {
                         ) {
                             Icon(item.icon, contentDescription = item.title, tint = MushafGold, modifier = Modifier.size(29.dp))
                         }
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(12.dp))
                         Text(item.title, color = MushafGreenDeep, fontSize = 14.sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     }

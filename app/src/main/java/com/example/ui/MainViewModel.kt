@@ -85,11 +85,20 @@ fun buildUiDua(duaId: String): UiDua? =
 
     val bookmarks = bookmarksDao.observeAll()
     fun isBookmarked(suraId: Int, ayahId: Int) = bookmarksDao.exists(suraId, ayahId)
-    fun saveBookmark(suraId: Int, ayahId: Int, page: Int, note: String = "") {
-
-
+    fun saveBookmark(
+        suraId: Int,
+        ayahId: Int,
+        page: Int,
+        note: String = "",
+        onResult: ((Boolean) -> Unit)? = null
+    ) {
         viewModelScope.launch {
-            bookmarksDao.insert(BookmarkEntity(suraId = suraId, ayahId = ayahId, page = page, note = note))
+            val saved = runCatching {
+                bookmarksDao.insert(
+                    BookmarkEntity(suraId = suraId, ayahId = ayahId, page = page, note = note)
+                )
+            }.isSuccess
+            onResult?.invoke(saved)
         }
     }
     fun updateBookmarkNote(id: Long, note: String) {

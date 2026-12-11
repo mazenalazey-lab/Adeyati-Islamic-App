@@ -37,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSp
 import androidx.navigation.NavController
 import com.example.data.QuranSura
 import com.example.data.QuranAyah
@@ -63,16 +65,16 @@ import com.example.ui.theme.MushafInk
 import com.example.ui.theme.MushafPaper
 import java.util.Date
 
-private data class TajweedLegendItem(val label: String, val color: Color, val description: String)
+private data class TajweedLegendItem(val label: String, val color: Color)
 
 private val tajweedLegend = listOf(
-    TajweedLegendItem("الإخفاء", tajweedRuleColor("ikhfa"), "إخفاء النون الساكنة أو التنوين."),
-    TajweedLegendItem("الإدغام", tajweedRuleColor("idghaam_ghunnah"), "إدخال الحرف في الحرف الذي بعده."),
-    TajweedLegendItem("الإقلاب", tajweedRuleColor("iqlab"), "قلب النون الساكنة أو التنوين ميمًا."),
-    TajweedLegendItem("الغنة", Color(0xFF168FC9), "صوت يخرج من الخيشوم."),
-    TajweedLegendItem("المد", tajweedRuleColor("madd_2"), "إطالة الصوت بمقدار معين."),
-    TajweedLegendItem("القلقلة", tajweedRuleColor("qalqalah"), "اضطراب صوت الحرف عند السكون."),
-    TajweedLegendItem("الوقف", Color(0xFFB9B9B9), "مواضع الوقف الاختيارية.")
+    TajweedLegendItem("الإخفاء", tajweedRuleColor("ikhfa")),
+    TajweedLegendItem("الإدغام", tajweedRuleColor("idghaam_ghunnah")),
+    TajweedLegendItem("الإقلاب", tajweedRuleColor("iqlab")),
+    TajweedLegendItem("الغنة", Color(0xFF168FC9)),
+    TajweedLegendItem("المد", tajweedRuleColor("madd_2")),
+    TajweedLegendItem("القلقلة", tajweedRuleColor("qalqalah")),
+    TajweedLegendItem("الوقف", Color(0xFFB9B9B9))
 )
 
 @Composable
@@ -96,6 +98,7 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
     }
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { 604 })
     val readerScope = rememberCoroutineScope()
+    val context = LocalContext.current
     var showJumpDialog by remember { mutableStateOf(false) }
     var jumpPageText by remember { mutableStateOf("") }
 
@@ -115,7 +118,15 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
             bottomBar = {
                 ReaderBottomBar(
                     onMore = { navController.navigate("settings") },
-                    onBookmarks = { navController.navigate("bookmarks") },
+                    onSavePosition = {
+                        val page = pagerState.currentPage + 1
+                        viewModel.getAyahsByPage(page).firstOrNull()?.let { (sura, ayah) ->
+                            viewModel.saveBookmark(sura.id, ayah.id, page) { saved ->
+                                val message = if (saved) "تم حفظ موضع القراءة في العلامات" else "تعذر حفظ موضع القراءة"
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                            }
+                        } ?: Toast.makeText(context, "تعذر العثور على آية في هذه الصفحة", Toast.LENGTH_SHORT).show()
+                    },
                     onPrevious = {
                         if (pagerState.currentPage > 0) readerScope.launch { pagerState.animateScrollToPage(pagerState.currentPage - 1) }
                     },
@@ -148,7 +159,12 @@ fun QuranReaderScreen(suraId: Int, ayahId: Int, navController: NavController, vi
                     highlightAyahId = highlightAyahId(ayahId, pagerState.currentPage, initialPage),
                     tajweedProvider = viewModel::getTajweedAnnotations,
                     tajweedEnabled = tajweedEnabled,
-                    onBookmark = { sura, ayah, page -> viewModel.saveBookmark(sura, ayah, page) }
+                    onBookmark = { sura, ayah, page ->
+                        viewModel.saveBookmark(sura, ayah, page) { saved ->
+                            val message = if (saved) "تم حفظ علامة المتابعة" else "تعذر حفظ العلامة"
+                            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 )
             }
         }
@@ -212,7 +228,7 @@ private fun ReaderHeader(
                 }
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("المسلم", color = MushafGold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text("مسلم", color = MushafGold, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                 Text("القرآن الكريم والأدعية", color = MushafPaper, fontSize = 12.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -234,7 +250,7 @@ private fun ReaderHeader(
 @Composable
 private fun ReaderBottomBar(
     onMore: () -> Unit,
-    onBookmarks: () -> Unit,
+    onSavePosition: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onJump: () -> Unit,
@@ -246,7 +262,7 @@ private fun ReaderBottomBar(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly) {
                 ReaderBottomAction("المزيد", Icons.Default.MoreVert, onMore)
-                ReaderBottomAction("علامات", Icons.Default.Bookmark, onBookmarks)
+                ReaderBottomAction("حفظ الموضع", Icons.Default.Bookmark, onSavePosition)
                 ReaderBottomAction("السابق", Icons.AutoMirrored.Filled.ArrowBack, onPrevious)
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("صفحة $pageLabel", color = MushafGold, fontSize = 10.sp)
@@ -368,7 +384,7 @@ private fun SuraInfoRibbon(
             Text("سورة $suraName", color = MushafGold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(revelation, color = MushafPaper, fontSize = 10.sp)
         }
-        Text("۞", color = MushafGold, fontSize = 19.sp)
+        Text("✦", color = MushafGold, fontSize = 19.sp)
     }
 }
 
@@ -398,10 +414,11 @@ fun MushafPage(
                 if (!isFirstSuraOnPage) {
                     append("\n")
                     withStyle(SpanStyle(color = MushafGold, fontWeight = FontWeight.Bold)) {
-                        append("۞  سورة ${sura.name}  ۞\n")
+                        append("✦  سورة ${sura.name}  ✦\n")
                     }
                 }
-                if (ayah.bismillah != null && sura.id != 1 && sura.id != 9) {
+                if (ayah.bismillah != null && sura.id != 1 && sura.id != 9 &&
+                    !(isFirstSuraOnPage && ayah.id == 1)) {
                     withStyle(SpanStyle(color = MushafInk, fontWeight = FontWeight.Medium)) {
                         append(ayah.bismillah)
                         append("\n")
@@ -413,27 +430,37 @@ fun MushafPage(
             appendTajweedCharacters(ayah.text, if (tajweedEnabled) tajweedProvider(sura.id, ayah.id) else emptyList())
             if (isHighlighted) pop()
             append(" ")
-            appendInlineContent("ayah_${sura.id}_${ayah.id}", alternateText = "۞${convertNumberToArabic(ayah.id)}")
+            appendInlineContent("ayah_${sura.id}_${ayah.id}", alternateText = "(${convertNumberToArabic(ayah.id)})")
             append("  ")
         }
     }
 
-    val inlineContent = remember(ayahsOnPage, onBookmark, pageNumber, context) {
+    val markerSize = (fontSize * 1.12f).coerceIn(22f, 38f).dp
+    val markerPlaceholderSize = with(LocalDensity.current) { markerSize.toSp() }
+    val inlineContent = remember(ayahsOnPage, onBookmark, pageNumber, context, markerSize, markerPlaceholderSize, fontSize) {
         ayahsOnPage.associate { (sura, ayah) ->
             "ayah_${sura.id}_${ayah.id}" to InlineTextContent(
-                Placeholder(width = 35.sp, height = 35.sp, placeholderVerticalAlign = PlaceholderVerticalAlign.Center)
+                Placeholder(
+                    width = markerPlaceholderSize,
+                    height = markerPlaceholderSize,
+                    placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                )
             ) {
                 Box(
-                    modifier = Modifier.size(29.dp)
+                    modifier = Modifier.size(markerSize)
                         .border(1.6.dp, MushafGold, CircleShape)
                         .background(MushafPaper, CircleShape)
                         .clickable {
                             onBookmark(sura.id, ayah.id, pageNumber)
-                            Toast.makeText(context, "تم حفظ علامة المتابعة", Toast.LENGTH_SHORT).show()
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(convertNumberToArabic(ayah.id), color = MushafGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        convertNumberToArabic(ayah.id),
+                        color = MushafGreen,
+                        fontSize = (fontSize * 0.42f).coerceIn(9f, 15f).sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }
@@ -484,11 +511,11 @@ fun MushafPage(
                     fontSize = fontSize.sp,
                     fontFamily = quranFontFamily,
                     textAlign = TextAlign.Justify,
-                    lineHeight = (fontSize * 1.95f).sp,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 3.dp, vertical = 3.dp)
+                    lineHeight = (fontSize * 2.05f).sp,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 6.dp)
                 )
                 Spacer(Modifier.height(8.dp))
-                Text("۞  ${convertNumberToArabic(pageNumber)}  ۞", color = MushafGold, fontSize = 15.sp)
+                Text("✦  ${convertNumberToArabic(pageNumber)}  ✦", color = MushafGold, fontSize = 15.sp)
             }
             QuranCornerOrnaments(Modifier.matchParentSize())
             }
@@ -513,7 +540,7 @@ fun MushafPage(
                         tajweedLegend.forEach { item ->
                             Column(
                                 modifier = Modifier.widthIn(min = 92.dp, max = 118.dp)
-                                    .heightIn(min = 74.dp)
+                                    .heightIn(min = 42.dp)
                                     .border(0.8.dp, item.color.copy(alpha = .75f), RoundedCornerShape(13.dp))
                                     .background(Color(0xFF05291F), RoundedCornerShape(13.dp))
                                     .padding(horizontal = 7.dp, vertical = 7.dp),
@@ -525,8 +552,6 @@ fun MushafPage(
                                     Box(Modifier.size(9.dp).background(item.color, CircleShape))
                                     Text(item.label, color = MushafPaper, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 }
-                                Text(item.description, color = MushafPaper.copy(alpha = .88f),
-                                    fontSize = 9.sp, lineHeight = 12.sp, textAlign = TextAlign.Center)
                             }
                         }
                     }
@@ -592,7 +617,7 @@ fun TajweedAyahText(
         if (highlight) pushStyle(SpanStyle(background = MushafGold.copy(alpha = 0.17f)))
         appendTajweedCharacters(text, annotations)
         if (highlight) pop()
-        append("  ۞${convertNumberToArabic(verseNumber)}  ")
+        append("  (${convertNumberToArabic(verseNumber)})  ")
     }
     Text(text = annotated, color = MushafInk, fontSize = fontSize.sp,
         fontFamily = quranFontFamily, textAlign = textAlign, lineHeight = lineHeight,
