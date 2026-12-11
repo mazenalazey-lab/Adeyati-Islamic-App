@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
@@ -53,7 +52,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.toSp
 import androidx.navigation.NavController
 import com.example.data.QuranSura
 import com.example.data.QuranAyah
@@ -436,7 +434,7 @@ fun MushafPage(
     }
 
     val markerSize = (fontSize * 1.12f).coerceIn(22f, 38f).dp
-    val markerPlaceholderSize = with(LocalDensity.current) { markerSize.toSp() }
+    val markerPlaceholderSize = (fontSize * 1.12f).coerceIn(22f, 38f).sp
     val inlineContent = remember(ayahsOnPage, onBookmark, pageNumber, context, markerSize, markerPlaceholderSize, fontSize) {
         ayahsOnPage.associate { (sura, ayah) ->
             "ayah_${sura.id}_${ayah.id}" to InlineTextContent(

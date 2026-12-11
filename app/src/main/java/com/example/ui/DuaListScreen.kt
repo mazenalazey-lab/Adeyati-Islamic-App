@@ -61,6 +61,7 @@ fun DuaListScreen(title: String, duas: List<UiDua>, navController: NavController
 @Composable
 fun DuaCard(dua: UiDua, navController: NavController, viewModel: MainViewModel, showSubtitle: Boolean = true) {
     val context = LocalContext.current
+    val first = dua.ayahReferences.firstOrNull()
     val isFavorite by viewModel.isFavorite(dua.id).collectAsState(initial = false)
     val tajweedEnabled by viewModel.tajweedEnabled.collectAsState()
     IslamicPaperFrame(Modifier.fillMaxWidth()) {
